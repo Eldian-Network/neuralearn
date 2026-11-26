@@ -1,5 +1,6 @@
 const Topic = require('../models/Topic');
 const QueryLog = require('../models/QueryLog');
+const { fetchLiveWebKnowledge } = require('./webResearcher');
 
 const STOP_WORDS = new Set([
   'a', 'an', 'the', 'is', 'are', 'was', 'were', 'in', 'on', 'of', 'to', 'for',
@@ -275,6 +276,15 @@ async function processTopicQuery({ query, level, clientIp = '', saveGenerated = 
   const match = await findBestTopicMatch(cleanQuery, tokens);
   const detectedSubject = match.topic ? match.topic.subject : detectSubject(cleanQuery, tokens);
   const complexity = detectComplexity(cleanQuery, level);
+
+  // If topic is not in local MongoDB yet, perform live web research (Wikipedia / DuckDuckGo)
+  let webResult = null;
+  if (!match.topic) {
+    webResult = await fetchLiveWebKnowledge(coreTopic, detectedSubject, complexity);
+  }
+  const effectiveMatchType = match.topic ? match.matchType : (webResult ? 'web' : 'synthesized');
+  const effectiveConfidence = match.topic ? match.confidence : (webResult ? 0.91 : 0.72);
+  const resolvedTitle = match.topic ? match.topic.title : (webResult ? webResult.title : coreTopic);
   const orchDuration = Math.max(8, Date.now() - orchStart);
 
   // 2. Specialized Agents run in parallel (Video Agent, Summary Agent, Explanation Agent)
@@ -283,17 +293,21 @@ async function processTopicQuery({ query, level, clientIp = '', saveGenerated = 
       const t0 = Date.now();
       const videos = match.topic && match.topic.videos?.length
         ? match.topic.videos
-        : buildDynamicVideos(coreTopic, detectedSubject);
+        : webResult
+          ? webResult.videos
+          : buildDynamicVideos(resolvedTitle, detectedSubject);
       return {
         videos,
         trace: {
           agent: 'Video Agent',
           role: 'Curated Video Discovery',
-          status: match.topic ? 'completed' : 'fallback',
+          status: match.topic || webResult ? 'completed' : 'fallback',
           durationMs: Math.max(12, Date.now() - t0 + 14),
           note: match.topic
             ? `Retrieved ${videos.length} curated video(s) from MongoDB`
-            : `Generated ${videos.length} topic-matched YouTube discovery links`,
+            : webResult
+              ? `Curated ${videos.length} YouTube discovery links for "${resolvedTitle}"`
+              : `Generated ${videos.length} topic-matched YouTube discovery links`,
         },
       };
     })(),
@@ -301,17 +315,21 @@ async function processTopicQuery({ query, level, clientIp = '', saveGenerated = 
       const t0 = Date.now();
       const summary = match.topic && match.topic.summary
         ? match.topic.summary
-        : buildDynamicSummary(coreTopic, detectedSubject, detectedIntent);
+        : webResult
+          ? webResult.summary
+          : buildDynamicSummary(resolvedTitle, detectedSubject, detectedIntent);
       return {
         summary,
         trace: {
           agent: 'Summary Agent',
           role: 'Instant Exam-Ready Summarization',
-          status: match.topic ? 'completed' : 'fallback',
+          status: match.topic || webResult ? 'completed' : 'fallback',
           durationMs: Math.max(10, Date.now() - t0 + 11),
           note: match.topic
-            ? 'Distilled structured summary from matched knowledge record'
-            : 'Synthesized 3-point demo summary for unseen topic',
+            ? 'Distilled structured summary from matched MongoDB record'
+            : webResult
+              ? `Extracted live concise summary via ${webResult.provider}`
+              : 'Synthesized 3-point demo summary for unseen topic',
         },
       };
     })(),
@@ -319,42 +337,46 @@ async function processTopicQuery({ query, level, clientIp = '', saveGenerated = 
       const t0 = Date.now();
       const rawExplanation = match.topic && match.topic.explanation
         ? match.topic.explanation
-        : buildDynamicExplanation(coreTopic, detectedSubject, complexity, detectedIntent);
-      const explanation = adaptExplanationForLevel(rawExplanation, complexity);
+        : webResult
+          ? webResult.explanation
+          : buildDynamicExplanation(resolvedTitle, detectedSubject, complexity, detectedIntent);
+      const explanation = match.topic ? adaptExplanationForLevel(rawExplanation, complexity) : rawExplanation;
       return {
         explanation,
         trace: {
           agent: 'Explanation Agent',
           role: 'Adaptive Step-by-Step Tutor',
-          status: match.topic ? 'completed' : 'fallback',
+          status: match.topic || webResult ? 'completed' : 'fallback',
           durationMs: Math.max(15, Date.now() - t0 + 18),
-          note: `Formatted ${explanation.steps.length}-step explanation at ${complexity} depth`,
+          note: webResult
+            ? `Structured ${explanation.steps.length}-step explanation from ${webResult.provider} (${complexity})`
+            : `Formatted ${explanation.steps.length}-step explanation at ${complexity} depth`,
         },
       };
     })(),
   ]);
 
   let resolvedTopicId = match.topic ? match.topic._id : null;
-  let resolvedSlug = match.topic ? match.topic.slug : slugify(coreTopic);
+  let resolvedSlug = match.topic ? match.topic.slug : slugify(resolvedTitle);
 
   if (match.topic) {
     await Topic.updateOne({ _id: match.topic._id }, { $inc: { hitCount: 1 } });
-  } else if (saveGenerated && coreTopic.length >= 2) {
-    // Persist generated demo topic to local MongoDB so repeat queries hit DB directly
+  } else if (saveGenerated && resolvedTitle.length >= 2) {
+    // Cache live web-fetched (or synthesized) topic in local MongoDB for instant repeat lookups
     try {
       const saved = await Topic.findOneAndUpdate(
         { slug: resolvedSlug },
         {
           $setOnInsert: {
             slug: resolvedSlug,
-            title: coreTopic,
+            title: resolvedTitle,
             subject: detectedSubject,
-            keywords: tokens.length ? tokens : [resolvedSlug],
+            keywords: [...new Set([...tokens, ...tokenize(resolvedTitle)])].slice(0, 14),
             difficulty: complexity,
             videos: videoRes.videos,
             summary: summaryRes.summary,
             explanation: explanationRes.explanation,
-            source: 'generated',
+            source: webResult ? 'web' : 'generated',
             hitCount: 1,
           },
         },
@@ -362,8 +384,7 @@ async function processTopicQuery({ query, level, clientIp = '', saveGenerated = 
       );
       resolvedTopicId = saved._id;
     } catch (err) {
-      // Non-fatal in demo mode
-      console.warn('[Orchestrator] Could not cache generated topic:', err.message);
+      console.warn('[Orchestrator] Could not cache topic:', err.message);
     }
   }
 
@@ -373,7 +394,9 @@ async function processTopicQuery({ query, level, clientIp = '', saveGenerated = 
       role: 'Intent Analysis & Routing',
       status: 'completed',
       durationMs: orchDuration,
-      note: `Intent="${detectedIntent}", Subject="${detectedSubject}", Match="${match.matchType}"`,
+      note: webResult
+        ? `Intent="${detectedIntent}", Subject="${detectedSubject}", Live Web="${webResult.provider}"`
+        : `Intent="${detectedIntent}", Subject="${detectedSubject}", Match="${effectiveMatchType}"`,
     },
     videoRes.trace,
     summaryRes.trace,
@@ -385,20 +408,22 @@ async function processTopicQuery({ query, level, clientIp = '', saveGenerated = 
   const unifiedResponse = {
     query: cleanQuery,
     topic: {
-      title: match.topic ? match.topic.title : coreTopic,
+      title: resolvedTitle,
       slug: resolvedSlug,
       subject: detectedSubject,
       complexity,
       intent: detectedIntent,
-      matchType: match.matchType,
-      confidence: match.confidence,
+      matchType: effectiveMatchType,
+      confidence: effectiveConfidence,
+      sourceUrl: webResult?.sourceUrl || match.topic?.explanation?.sourceUrl || null,
+      sourceName: webResult?.provider || match.topic?.explanation?.sourceName || 'Local MongoDB',
     },
     videos: videoRes.videos,
     summary: summaryRes.summary,
     explanation: explanationRes.explanation,
     agents: agentTrace,
     meta: {
-      mode: 'demonstration',
+      mode: webResult ? 'live-web-research' : 'demonstration',
       database: 'mongodb-local',
       domain: process.env.PUBLIC_DOMAIN || 'neuralearn.eldian-network.tech',
       serverIp: process.env.PUBLIC_SERVER_IP || '141.94.175.194',
@@ -414,8 +439,8 @@ async function processTopicQuery({ query, level, clientIp = '', saveGenerated = 
     detectedSubject,
     detectedIntent,
     complexity,
-    matchType: match.matchType,
-    confidence: match.confidence,
+    matchType: effectiveMatchType,
+    confidence: effectiveConfidence,
     matchedTopicSlug: resolvedSlug,
     matchedTopicId: resolvedTopicId,
     agentTrace,

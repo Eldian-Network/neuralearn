@@ -24,7 +24,7 @@ const QueryLogSchema = new mongoose.Schema(
     },
     matchType: {
       type: String,
-      enum: ['exact', 'keyword', 'synthesized'],
+      enum: ['exact', 'keyword', 'web', 'synthesized'],
       default: 'synthesized',
     },
     confidence: { type: Number, default: 0.75 },

@@ -354,7 +354,10 @@
         )
         .join('');
 
-      if (data.explanation?.example) {
+      if (data.explanation?.sourceUrl) {
+        exampleBox.hidden = false;
+        exampleBox.innerHTML = `<strong>Verified Web Source (${esc(data.explanation.sourceName || 'Web')}):</strong> <a href="${esc(data.explanation.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);text-decoration:underline">Read Full Reference Article &nearr;</a>`;
+      } else if (data.explanation?.example) {
         exampleBox.hidden = false;
         exampleBox.innerHTML = `<strong>Worked Example:</strong> ${esc(data.explanation.example)}`;
       } else {
@@ -363,9 +366,12 @@
 
       const t = data.topic || {};
       const m = data.meta || {};
+      const matchBadge = t.matchType === 'web'
+        ? `live web (${esc(t.sourceName || 'Wikipedia')})`
+        : `match: ${esc(t.matchType || 'demo')} (${Math.round((t.confidence || 0.8) * 100)}%)`;
       telemetryStrip.innerHTML = `
         <span class="tele-tag tele-tag--cyan">${esc(t.subject || 'General')}</span>
-        <span class="tele-tag tele-tag--violet">match: ${esc(t.matchType || 'demo')} (${Math.round((t.confidence || 0.8) * 100)}%)</span>
+        <span class="tele-tag tele-tag--violet">${matchBadge}</span>
         <span class="tele-tag tele-tag--gold">${esc(m.totalLatencyMs || 0)}ms &bull; MongoDB logged</span>
       `;
 

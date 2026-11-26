@@ -42,10 +42,12 @@ const TopicSchema = new mongoose.Schema(
       steps: [StepSchema],
       example: { type: String, default: '' },
       keyTakeaways: [{ type: String }],
+      sourceUrl: { type: String, default: '' },
+      sourceName: { type: String, default: '' },
     },
     source: {
       type: String,
-      enum: ['seeded', 'generated', 'custom'],
+      enum: ['seeded', 'web', 'generated', 'custom'],
       default: 'seeded',
     },
     hitCount: { type: Number, default: 0 },
