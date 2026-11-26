@@ -3,8 +3,40 @@ const Topic = require('../models/Topic');
 const QueryLog = require('../models/QueryLog');
 const { getDBStatus } = require('../config/db');
 const { processTopicQuery, slugify } = require('../agents/orchestrator');
+const {
+  verifyCredentials,
+  signToken,
+  verifyToken,
+  extractBearer,
+  requireAdmin,
+} = require('../middleware/auth');
 
 const router = express.Router();
+
+// ============================================================================
+// Admin Demo Auth Routes
+// ============================================================================
+router.post('/auth/login', (req, res) => {
+  const username = String(req.body?.username || '').trim();
+  const password = String(req.body?.password || '').trim();
+  if (!verifyCredentials(username, password)) {
+    return res.status(401).json({ error: 'Invalid username or password.' });
+  }
+  const token = signToken(username);
+  return res.json({ authenticated: true, username, token });
+});
+
+router.get('/auth/me', (req, res) => {
+  const decoded = verifyToken(extractBearer(req));
+  if (!decoded) {
+    return res.json({ authenticated: false, username: null });
+  }
+  return res.json({ authenticated: true, username: decoded.u });
+});
+
+router.post('/auth/logout', (req, res) => {
+  res.json({ authenticated: false });
+});
 
 // GET /api/health - Verify backend & local MongoDB connectivity
 router.get('/health', async (req, res) => {
@@ -135,8 +167,8 @@ router.post('/topics', async (req, res) => {
   }
 });
 
-// DELETE /api/topics/:slug - Remove a topic from MongoDB
-router.delete('/topics/:slug', async (req, res) => {
+// DELETE /api/topics/:slug - Remove a topic from MongoDB (Admin only)
+router.delete('/topics/:slug', requireAdmin, async (req, res) => {
   try {
     const deleted = await Topic.findOneAndDelete({ slug: req.params.slug.toLowerCase() });
     if (!deleted) {
@@ -151,13 +183,53 @@ router.delete('/topics/:slug', async (req, res) => {
 // GET /api/history - Recent student topic requests & multi-agent traces
 router.get('/history', async (req, res) => {
   try {
-    const limit = Math.min(100, Number(req.query.limit) || 20);
+    const limit = Math.min(200, Number(req.query.limit) || 30);
     const logs = await QueryLog.find({})
       .sort({ createdAt: -1 })
       .limit(limit)
       .lean();
 
     res.json({ count: logs.length, history: logs });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE /api/history/:id - Delete a single unwanted query log entry (Admin only)
+router.delete('/history/:id', requireAdmin, async (req, res) => {
+  try {
+    const deleted = await QueryLog.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: 'Query log entry not found' });
+    }
+    res.json({ deleted: true, id: deleted._id, query: deleted.query });
+  } catch (err) {
+    res.status(400).json({ error: 'Invalid query log ID' });
+  }
+});
+
+// DELETE /api/history - Clear all query logs (Admin only)
+router.delete('/history', requireAdmin, async (req, res) => {
+  try {
+    const result = await QueryLog.deleteMany({});
+    res.json({ cleared: true, deletedCount: result.deletedCount });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/admin/reset-demo - Remove all non-seeded topics & clear all query logs (Admin only)
+router.post('/admin/reset-demo', requireAdmin, async (req, res) => {
+  try {
+    const [topicRes, logRes] = await Promise.all([
+      Topic.deleteMany({ source: { $ne: 'seeded' } }),
+      QueryLog.deleteMany({}),
+    ]);
+    res.json({
+      reset: true,
+      removedTopics: topicRes.deletedCount,
+      removedLogs: logRes.deletedCount,
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

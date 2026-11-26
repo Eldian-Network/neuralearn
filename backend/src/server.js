@@ -43,6 +43,7 @@ const pageMap = {
   '/architecture': 'architecture.html',
   '/knowledge': 'knowledge.html',
   '/history': 'history.html',
+  '/admin': 'admin.html',
 };
 Object.entries(pageMap).forEach(([route, file]) => {
   app.get(route, (req, res) => res.sendFile(path.join(frontendDir, file)));

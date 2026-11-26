@@ -30,6 +30,7 @@
         <a href="/architecture.html" data-nav>Agents</a>
         <a href="/knowledge.html" data-nav>Knowledge Base</a>
         <a href="/history.html" class="active" data-nav>Query Logs</a>
+        <a href="/admin.html" data-nav>Admin</a>
       </nav>
 
       <div class="nav__actions">
@@ -59,6 +60,8 @@
       </div>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
         <button class="btn btn--ghost btn--sm" type="button" id="refreshHistoryBtn">&#8635; Refresh Logs</button>
+        <button class="btn btn--danger btn--sm" type="button" id="historyClearAllBtn" hidden>Clear All Logs</button>
+        <a class="btn btn--ghost btn--sm" href="/admin.html" id="historyAdminBtn" data-nav>Admin Login to Manage</a>
         <a class="btn btn--primary btn--sm" href="/api/health" target="_blank" rel="noopener">Raw /api/health JSON</a>
       </div>
     </div>

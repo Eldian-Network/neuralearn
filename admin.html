@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06080f">
+  <title>Admin Panel — NeuraLearn AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="admin">
+  <div class="page-curtain" id="pageCurtain" aria-hidden="true"><div class="page-curtain__pulse"></div></div>
+  <div class="scroll-rail" aria-hidden="true"><div class="scroll-rail__fill" id="scrollFill"></div></div>
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="neuralBg" aria-hidden="true"></canvas>
+
+  <div class="nav-wrap">
+    <header class="nav" id="topNav">
+      <a class="brand" href="/" data-nav>
+        <span class="brand__orb" aria-hidden="true"></span>
+        <span>NeuraLearn AI</span>
+        <span class="brand__sub mono">GCET</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Primary">
+        <a href="/" data-nav>Overview</a>
+        <a href="/studio.html" data-nav>AI Studio</a>
+        <a href="/architecture.html" data-nav>Agents</a>
+        <a href="/knowledge.html" data-nav>Knowledge Base</a>
+        <a href="/history.html" data-nav>Query Logs</a>
+        <a href="/admin.html" class="active" data-nav>Admin</a>
+      </nav>
+
+      <div class="nav__actions">
+        <span class="status-pill mono nav__status-wrap" id="navStatus">
+          <span class="status-pill__dot"></span>
+          <span id="navStatusText">Checking API...</span>
+        </span>
+        <a class="btn btn--primary btn--sm mag" href="/studio.html" data-nav>Open Studio &rarr;</a>
+        <button class="menu-toggle mono" type="button" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </header>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/" data-nav>Overview</a>
+      <a href="/studio.html" data-nav>AI Studio</a>
+      <a href="/architecture.html" data-nav>Multi-Agent Pipeline</a>
+      <a href="/knowledge.html" data-nav>MongoDB Knowledge Base</a>
+      <a href="/history.html" data-nav>Live Query Logs</a>
+      <a href="/admin.html" class="active" data-nav>Admin Panel</a>
+    </div>
+  </div>
+
+  <main class="page-stage">
+    <!-- LOGIN VIEW (Shown when not signed in) -->
+    <section class="page-section admin-login-wrap" id="loginView">
+      <div class="login-card">
+        <span class="eyebrow mono" style="margin-bottom:10px">Demo Admin Access</span>
+        <h1>Sign in to Moderate</h1>
+        <p style="color:var(--text-soft);margin-bottom:26px;font-size:15.5px">
+          Log in with your admin credentials to remove unwanted query logs, delete cached topics, or reset the demo database before presenting.
+        </p>
+
+        <form id="loginForm" autocomplete="off">
+          <div class="field">
+            <label class="mono" for="loginUser">Username</label>
+            <input id="loginUser" type="text" required placeholder="Enter admin username" autocomplete="username">
+          </div>
+          <div class="field">
+            <label class="mono" for="loginPass">Password</label>
+            <input id="loginPass" type="password" required placeholder="Enter admin password" autocomplete="current-password">
+          </div>
+          <div class="login-err mono" id="loginErr" hidden></div>
+          <button class="btn btn--primary" type="submit" id="loginBtn" style="width:100%;margin-top:8px">
+            Sign In to Admin Panel &rarr;
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- MODERATION DASHBOARD (Shown when authenticated as osculative) -->
+    <section id="adminDashboard" hidden>
+      <div class="page-hero">
+        <div>
+          <span class="eyebrow mono">Authenticated Admin &bull; <span id="adminUserLabel">osculative</span></span>
+          <h1>Query &amp; Database Moderation</h1>
+          <p>Remove unwanted friend searches from MongoDB query logs, delete cached web/custom topics, or reset cleanly to the 18 curated engineering topics.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn--danger btn--sm" type="button" id="resetDemoBtn">Reset Demo DB (Keep 18 Seeded)</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="logoutBtn">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="page-section">
+        <!-- Quick Stats -->
+        <div class="grid g3" style="margin-top:0;margin-bottom:36px">
+          <div class="card">
+            <span class="mono" style="font-size:12px;color:var(--muted)">QUERY LOGS IN MONGODB</span>
+            <span class="metric-big" style="margin-top:10px" id="admLogCount">--</span>
+          </div>
+          <div class="card">
+            <span class="mono" style="font-size:12px;color:var(--muted)">CACHED / CUSTOM TOPICS</span>
+            <span class="metric-big" style="margin-top:10px" id="admExtraCount">--</span>
+          </div>
+          <div class="card">
+            <span class="mono" style="font-size:12px;color:var(--muted)">CURATED SEEDED TOPICS</span>
+            <span class="metric-big" style="margin-top:10px" id="admSeededCount">--</span>
+          </div>
+        </div>
+
+        <!-- Section A: Query Log Manager -->
+        <div class="admin-panel-block">
+          <div class="admin-panel-head">
+            <div>
+              <h2>Query Log Manager</h2>
+              <p style="color:var(--text-soft);font-size:14.5px">Delete individual unwanted searches or wipe the entire query log history.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <input class="kb-search" id="admLogSearch" type="search" placeholder="Filter query logs..." style="max-width:260px;padding:10px 14px">
+              <button class="btn btn--danger btn--sm" type="button" id="clearAllLogsBtn">Clear All Query Logs</button>
+            </div>
+          </div>
+          <div class="history-cards" id="admLogList"></div>
+        </div>
+
+        <!-- Section B: Unwanted Cached / Custom Topics Manager -->
+        <div class="admin-panel-block" style="margin-top:44px">
+          <div class="admin-panel-head">
+            <div>
+              <h2>Cached Web &amp; Custom Topics</h2>
+              <p style="color:var(--text-soft);font-size:14.5px">Remove any unwanted topics auto-cached from searches without touching your 18 core syllabus topics.</p>
+            </div>
+            <button class="btn btn--ghost btn--sm" type="button" id="admRefreshBtn">&#8635; Refresh</button>
+          </div>
+          <div class="topic-grid" id="admTopicList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer__inner">
+      <div class="footer__top">
+        <span><strong>NeuraLearn AI</strong> &mdash; Dept. of AI &amp; Machine Learning, GCET Greater Noida (Group 22)</span>
+        <nav class="footer__nav" aria-label="Footer">
+          <a href="/" data-nav>Overview</a>
+          <a href="/studio.html" data-nav>AI Studio</a>
+          <a href="/architecture.html" data-nav>Agents</a>
+          <a href="/knowledge.html" data-nav>Knowledge Base</a>
+          <a href="/history.html" data-nav>Query Logs</a>
+          <a href="/admin.html" data-nav>Admin</a>
+        </nav>
+      </div>
+      <div class="footer__tm">
+        <span>Developed by <a href="https://t.me/egomaniacme" target="_blank" rel="noopener noreferrer">Sung Jinwoo</a></span>
+        <span aria-hidden="true">&bull;</span>
+        <span>Powered by <a href="https://info.eldian-network.tech" target="_blank" rel="noopener noreferrer">Eldian Network&trade;</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

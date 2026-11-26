@@ -29,6 +29,28 @@
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const currentPage = document.body.dataset.page || 'home';
 
+  // Admin Session Helpers (Bearer Token stored in localStorage)
+  const TOKEN_KEY = 'neuralearn_admin_token';
+  const getAdminToken = () => localStorage.getItem(TOKEN_KEY) || '';
+  const setAdminToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
+  const authHeaders = (extra = {}) => {
+    const t = getAdminToken();
+    return t ? { ...extra, Authorization: `Bearer ${t}` } : { ...extra };
+  };
+
+  async function checkAdminSession() {
+    const t = getAdminToken();
+    if (!t) return { authenticated: false, username: null };
+    try {
+      const r = await fetch(`${API_BASE}/api/auth/me`, { headers: authHeaders() });
+      const d = await r.json();
+      if (!d.authenticated) setAdminToken('');
+      return d;
+    } catch {
+      return { authenticated: false, username: null };
+    }
+  }
+
   // ========================================================================
   // 1. Cinematic Animated Page Transitions
   // ========================================================================
@@ -503,6 +525,7 @@
     let topics = [];
     let selectedSubject = 'all';
     let searchTerm = '';
+    let isAdmin = false;
 
     const topicGrid = $('#topicGrid');
     const subjectFilters = $('#subjectFilters');
@@ -560,7 +583,7 @@
           <p>${esc(t.summary?.headline || 'Curated multi-agent topic stored in MongoDB.')}</p>
           <div class="topic-card__actions">
             <a class="btn btn--primary btn--sm" href="/studio.html?q=${encodeURIComponent('Explain ' + t.title)}" data-nav>Run in Studio &rarr;</a>
-            ${t.source !== 'seeded' ? `<button class="icon-btn mono" type="button" data-del="${esc(t.slug)}">Delete</button>` : `<span class="mono" style="font-size:11.5px;color:var(--muted)">${esc(t.difficulty || 'intermediate')}</span>`}
+            ${isAdmin && t.source !== 'seeded' ? `<button class="btn btn--danger btn--sm mono" type="button" data-del="${esc(t.slug)}">Delete</button>` : `<span class="mono" style="font-size:11.5px;color:var(--muted)">${esc(t.difficulty || 'intermediate')}</span>`}
           </div>
         </article>`
         )
@@ -570,8 +593,12 @@
         btn.addEventListener('click', async () => {
           const slug = btn.dataset.del;
           try {
-            const res = await fetch(`${API_BASE}/api/topics/${encodeURIComponent(slug)}`, { method: 'DELETE' });
-            if (!res.ok) throw new Error('Delete failed');
+            const res = await fetch(`${API_BASE}/api/topics/${encodeURIComponent(slug)}`, {
+              method: 'DELETE',
+              headers: authHeaders(),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Delete failed');
             showToast(`Removed topic "${slug}" from MongoDB`);
             loadTopics();
             refreshGlobalHealth();
@@ -584,7 +611,11 @@
 
     async function loadTopics() {
       try {
-        const res = await fetch(`${API_BASE}/api/topics?limit=100`);
+        const [session, res] = await Promise.all([
+          checkAdminSession(),
+          fetch(`${API_BASE}/api/topics?limit=100`),
+        ]);
+        isAdmin = Boolean(session.authenticated);
         const d = await res.json();
         topics = d.topics || [];
         renderFilters();
@@ -664,9 +695,18 @@
   // ========================================================================
   function initHistoryPage() {
     const cardsEl = $('#historyCards');
+    const clearAllBtn = $('#historyClearAllBtn');
+    const adminBtn = $('#historyAdminBtn');
+    let isAdmin = false;
 
     async function loadHistory() {
-      const health = await refreshGlobalHealth();
+      const [session, health] = await Promise.all([checkAdminSession(), refreshGlobalHealth()]);
+      isAdmin = Boolean(session.authenticated);
+      if (clearAllBtn) clearAllBtn.hidden = !isAdmin;
+      if (adminBtn) {
+        adminBtn.textContent = isAdmin ? `Admin (${session.username})` : 'Admin Login to Manage';
+      }
+
       if (health) {
         $('#kpiTopics').textContent = String(health.stats?.topicsInDb ?? 0);
         $('#kpiQueries').textContent = String(health.stats?.queriesProcessed ?? 0);
@@ -674,7 +714,7 @@
       }
 
       try {
-        const res = await fetch(`${API_BASE}/api/history?limit=40`);
+        const res = await fetch(`${API_BASE}/api/history?limit=60`);
         const data = await res.json();
         const items = data.history || [];
 
@@ -708,20 +748,257 @@
                 </div>
                 <div class="hcard__traces">${traces}</div>
               </div>
-              <a class="btn btn--primary btn--sm" href="/studio.html?q=${encodeURIComponent(item.query)}" data-nav>Replay in Studio &rarr;</a>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                <a class="btn btn--primary btn--sm" href="/studio.html?q=${encodeURIComponent(item.query)}" data-nav>Replay in Studio &rarr;</a>
+                ${isAdmin ? `<button class="btn btn--danger btn--sm mono" type="button" data-del-log="${esc(item._id)}">Delete</button>` : ''}
+              </div>
             </article>`;
           })
           .join('');
+
+        $$('[data-del-log]', cardsEl).forEach((btn) =>
+          btn.addEventListener('click', async () => {
+            try {
+              const r = await fetch(`${API_BASE}/api/history/${encodeURIComponent(btn.dataset.delLog)}`, {
+                method: 'DELETE',
+                headers: authHeaders(),
+              });
+              const d = await r.json();
+              if (!r.ok) throw new Error(d.error || 'Delete failed');
+              showToast('Deleted unwanted query log');
+              loadHistory();
+            } catch (err) {
+              showToast(err.message);
+            }
+          })
+        );
       } catch {
         cardsEl.innerHTML = `<div class="card"><p>Could not load MongoDB query history.</p></div>`;
       }
     }
+
+    clearAllBtn?.addEventListener('click', async () => {
+      if (!window.confirm('Clear ALL query logs from MongoDB?')) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/history`, { method: 'DELETE', headers: authHeaders() });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Failed to clear logs');
+        showToast(`Cleared ${d.deletedCount} query logs`);
+        loadHistory();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
 
     $('#refreshHistoryBtn')?.addEventListener('click', () => {
       loadHistory();
       showToast('Refreshed live MongoDB logs');
     });
     loadHistory();
+  }
+
+  // ========================================================================
+  // 8. Page Module: Admin Login & Moderation Panel (/admin.html)
+  // ========================================================================
+  function initAdminPage() {
+    const loginView = $('#loginView');
+    const dashView = $('#adminDashboard');
+    const loginForm = $('#loginForm');
+    const loginErr = $('#loginErr');
+    const loginBtn = $('#loginBtn');
+    const admLogList = $('#admLogList');
+    const admTopicList = $('#admTopicList');
+    const admLogSearch = $('#admLogSearch');
+
+    let allLogs = [];
+
+    function renderLogs() {
+      const q = (admLogSearch?.value || '').trim().toLowerCase();
+      const list = q ? allLogs.filter((l) => l.query.toLowerCase().includes(q) || (l.detectedSubject || '').toLowerCase().includes(q)) : allLogs;
+
+      if (!list.length) {
+        admLogList.innerHTML = `<div class="card"><p style="color:var(--muted)">No query logs found. Clean slate!</p></div>`;
+        return;
+      }
+
+      admLogList.innerHTML = list
+        .map((item) => {
+          const when = new Date(item.createdAt).toLocaleString();
+          return `
+          <article class="hcard">
+            <div style="flex:1;min-width:240px">
+              <div class="hcard__q">${esc(item.query)}</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px" class="mono">
+                <span class="tele-tag tele-tag--cyan">${esc(item.detectedSubject)}</span>
+                <span class="tele-tag tele-tag--violet">${esc(item.matchType)}</span>
+                <span class="tele-tag tele-tag--gold">${esc(item.totalLatencyMs)}ms</span>
+                <span style="color:var(--muted);align-self:center">${esc(when)}</span>
+              </div>
+            </div>
+            <button class="btn btn--danger btn--sm mono" type="button" data-adm-del-log="${esc(item._id)}">Delete Log</button>
+          </article>`;
+        })
+        .join('');
+
+      $$('[data-adm-del-log]', admLogList).forEach((btn) =>
+        btn.addEventListener('click', async () => {
+          try {
+            const r = await fetch(`${API_BASE}/api/history/${encodeURIComponent(btn.dataset.admDelLog)}`, {
+              method: 'DELETE',
+              headers: authHeaders(),
+            });
+            const d = await r.json();
+            if (!r.ok) throw new Error(d.error || 'Failed');
+            showToast(`Removed log: "${d.query}"`);
+            loadAdminData();
+          } catch (err) {
+            showToast(err.message);
+          }
+        })
+      );
+    }
+
+    async function loadAdminData() {
+      try {
+        const [histRes, topRes] = await Promise.all([
+          fetch(`${API_BASE}/api/history?limit=150`),
+          fetch(`${API_BASE}/api/topics?limit=150`),
+        ]);
+        const histData = await histRes.json();
+        const topData = await topRes.json();
+
+        allLogs = histData.history || [];
+        const allTopics = topData.topics || [];
+        const seeded = allTopics.filter((t) => t.source === 'seeded');
+        const extra = allTopics.filter((t) => t.source !== 'seeded');
+
+        $('#admLogCount').textContent = String(allLogs.length);
+        $('#admExtraCount').textContent = String(extra.length);
+        $('#admSeededCount').textContent = String(seeded.length);
+
+        renderLogs();
+
+        if (!extra.length) {
+          admTopicList.innerHTML = `<div class="card"><p style="color:var(--muted)">No extra web/custom topics cached. Only your ${seeded.length} curated topics are in MongoDB.</p></div>`;
+        } else {
+          admTopicList.innerHTML = extra
+            .map(
+              (t) => `
+            <article class="topic-card">
+              <div class="topic-card__top mono">
+                <span class="topic-card__subj">${esc(t.subject)}</span>
+                <span style="color:var(--muted)">${esc(t.source)} &bull; ${t.hitCount || 0} hits</span>
+              </div>
+              <h4>${esc(t.title)}</h4>
+              <p>${esc(t.summary?.headline || '')}</p>
+              <div class="topic-card__actions">
+                <a class="icon-btn mono" href="/studio.html?q=${encodeURIComponent('Explain ' + t.title)}" data-nav>Inspect</a>
+                <button class="btn btn--danger btn--sm mono" type="button" data-adm-del-topic="${esc(t.slug)}">Delete Topic</button>
+              </div>
+            </article>`
+            )
+            .join('');
+
+          $$('[data-adm-del-topic]', admTopicList).forEach((btn) =>
+            btn.addEventListener('click', async () => {
+              try {
+                const r = await fetch(`${API_BASE}/api/topics/${encodeURIComponent(btn.dataset.admDelTopic)}`, {
+                  method: 'DELETE',
+                  headers: authHeaders(),
+                });
+                const d = await r.json();
+                if (!r.ok) throw new Error(d.error || 'Failed');
+                showToast(`Deleted cached topic "${d.slug}"`);
+                loadAdminData();
+                refreshGlobalHealth();
+              } catch (err) {
+                showToast(err.message);
+              }
+            })
+          );
+        }
+      } catch {
+        showToast('Failed to load admin data');
+      }
+    }
+
+    function showView(authenticated, username) {
+      loginView.hidden = authenticated;
+      dashView.hidden = !authenticated;
+      if (authenticated) {
+        $('#adminUserLabel').textContent = username || 'osculative';
+        loadAdminData();
+      }
+    }
+
+    loginForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginErr.hidden = true;
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing in...';
+      try {
+        const r = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: $('#loginUser').value.trim(),
+            password: $('#loginPass').value,
+          }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Invalid credentials');
+        setAdminToken(d.token);
+        showToast(`Welcome back, ${d.username}`);
+        showView(true, d.username);
+      } catch (err) {
+        loginErr.textContent = err.message;
+        loginErr.hidden = false;
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Sign In to Admin Panel →';
+      }
+    });
+
+    $('#logoutBtn')?.addEventListener('click', () => {
+      setAdminToken('');
+      showToast('Signed out');
+      showView(false);
+    });
+
+    $('#clearAllLogsBtn')?.addEventListener('click', async () => {
+      if (!window.confirm('Delete ALL query logs from MongoDB?')) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/history`, { method: 'DELETE', headers: authHeaders() });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Failed');
+        showToast(`Cleared ${d.deletedCount} query logs`);
+        loadAdminData();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    $('#resetDemoBtn')?.addEventListener('click', async () => {
+      if (!window.confirm('Remove ALL non-seeded cached/custom topics AND clear ALL query logs? (Your 18 curated engineering topics will stay safe.)')) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/admin/reset-demo`, { method: 'POST', headers: authHeaders() });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Failed');
+        showToast(`Reset complete: removed ${d.removedTopics} topics & ${d.removedLogs} logs`);
+        loadAdminData();
+        refreshGlobalHealth();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    admLogSearch?.addEventListener('input', renderLogs);
+    $('#admRefreshBtn')?.addEventListener('click', () => {
+      loadAdminData();
+      showToast('Refreshed admin telemetry');
+    });
+
+    checkAdminSession().then((s) => showView(Boolean(s.authenticated), s.username));
   }
 
   // Boot shared systems + current page controller
@@ -734,4 +1011,5 @@
   if (currentPage === 'architecture') initArchitecturePage();
   if (currentPage === 'knowledge') initKnowledgePage();
   if (currentPage === 'history') initHistoryPage();
+  if (currentPage === 'admin') initAdminPage();
 })();
