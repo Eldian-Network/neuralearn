@@ -81,7 +81,7 @@
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === '_blank') return;
       const href = link.getAttribute('href');
       if (!href || href.startsWith('#') || href.startsWith('http')) return;
-      const targetUrl = new URL(href, window.location.origin);
+      const targetUrl = new URL(href, window.location.href);
       if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) {
         return;
       }
@@ -582,7 +582,7 @@
           <h4>${esc(t.title)}</h4>
           <p>${esc(t.summary?.headline || 'Curated multi-agent topic stored in MongoDB.')}</p>
           <div class="topic-card__actions">
-            <a class="btn btn--primary btn--sm" href="/studio.html?q=${encodeURIComponent('Explain ' + t.title)}" data-nav>Run in Studio &rarr;</a>
+            <a class="btn btn--primary btn--sm" href="studio.html?q=${encodeURIComponent('Explain ' + t.title)}" data-nav>Run in Studio &rarr;</a>
             ${isAdmin && t.source !== 'seeded' ? `<button class="btn btn--danger btn--sm mono" type="button" data-del="${esc(t.slug)}">Delete</button>` : `<span class="mono" style="font-size:11.5px;color:var(--muted)">${esc(t.difficulty || 'intermediate')}</span>`}
           </div>
         </article>`
@@ -749,7 +749,7 @@
                 <div class="hcard__traces">${traces}</div>
               </div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-                <a class="btn btn--primary btn--sm" href="/studio.html?q=${encodeURIComponent(item.query)}" data-nav>Replay in Studio &rarr;</a>
+                <a class="btn btn--primary btn--sm" href="studio.html?q=${encodeURIComponent(item.query)}" data-nav>Replay in Studio &rarr;</a>
                 ${isAdmin ? `<button class="btn btn--danger btn--sm mono" type="button" data-del-log="${esc(item._id)}">Delete</button>` : ''}
               </div>
             </article>`;
@@ -892,7 +892,7 @@
               <h4>${esc(t.title)}</h4>
               <p>${esc(t.summary?.headline || '')}</p>
               <div class="topic-card__actions">
-                <a class="icon-btn mono" href="/studio.html?q=${encodeURIComponent('Explain ' + t.title)}" data-nav>Inspect</a>
+                <a class="icon-btn mono" href="studio.html?q=${encodeURIComponent('Explain ' + t.title)}" data-nav>Inspect</a>
                 <button class="btn btn--danger btn--sm mono" type="button" data-adm-del-topic="${esc(t.slug)}">Delete Topic</button>
               </div>
             </article>`
