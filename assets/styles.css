@@ -305,15 +305,16 @@ button, input, select, textarea {
 .nav__links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .nav__links a {
-  padding: 9px 16px;
+  padding: 8px 13px;
   border-radius: 99px;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--muted);
+  white-space: nowrap;
   transition: color 0.25s, background 0.25s, border-color 0.25s;
   border: 1px solid transparent;
 }
@@ -435,6 +436,7 @@ button, input, select, textarea {
   border: 1px solid transparent;
   font-weight: 650;
   font-size: 15px;
+  white-space: nowrap;
   cursor: pointer;
   overflow: hidden;
   transition: transform 0.35s var(--ease-expo), box-shadow 0.35s, border-color 0.25s, background 0.25s;
@@ -546,6 +548,65 @@ button, input, select, textarea {
   font-size: 24px;
   letter-spacing: -0.025em;
   margin-bottom: 4px;
+}
+
+/* Global Admin Logged-In Banner (shown across all pages when signed in) */
+.admin-global-bar {
+  max-width: var(--container);
+  margin: 10px auto 0;
+  padding: 9px 18px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: linear-gradient(90deg, rgba(255, 216, 77, 0.12), rgba(52, 211, 153, 0.1));
+  border: 1px solid rgba(255, 216, 77, 0.38);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.7);
+  animation: pageEnter 0.45s var(--ease-expo) both;
+}
+
+.admin-global-bar__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #ffeaa0;
+}
+
+.admin-global-bar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+  animation: livePulse 2s infinite;
+}
+
+.admin-global-bar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-logout-btn {
+  padding: 5px 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  background: rgba(251, 113, 133, 0.16);
+  color: #fecdd3;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.admin-logout-btn:hover {
+  background: rgba(251, 113, 133, 0.32);
+  border-color: var(--rose);
+  color: #fff;
 }
 
 .btn--sm {

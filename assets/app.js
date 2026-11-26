@@ -51,6 +51,56 @@
     }
   }
 
+  function performLogout() {
+    setAdminToken('');
+    fetch(`${API_BASE}/api/auth/logout`, { method: 'POST' }).catch(() => {});
+    const bar = $('#adminGlobalBar');
+    if (bar) bar.remove();
+    showToast('Logged out of Admin Mode');
+    setTimeout(() => {
+      if (currentPage === 'admin') {
+        window.location.reload();
+      } else {
+        window.location.reload();
+      }
+    }, 350);
+  }
+
+  function renderGlobalAdminBar(session) {
+    const existing = $('#adminGlobalBar');
+    if (!session?.authenticated) {
+      if (existing) existing.remove();
+      return;
+    }
+    const navWrap = $('.nav-wrap');
+    if (!navWrap) return;
+
+    // Update Admin nav link label across desktop & mobile drawers
+    $$('a[href="admin.html"]').forEach((a) => {
+      if (a.closest('.nav__links') || a.closest('.mobile-drawer')) {
+        a.textContent = `Admin (${session.username})`;
+      }
+    });
+
+    if (existing) return;
+    const bar = document.createElement('div');
+    bar.id = 'adminGlobalBar';
+    bar.className = 'admin-global-bar mono';
+    bar.innerHTML = `
+      <div class="admin-global-bar__left">
+        <span class="admin-global-bar__dot" aria-hidden="true"></span>
+        <span><strong>Admin Logged In:</strong> ${esc(session.username)} &bull; Moderation controls unlocked across all pages</span>
+      </div>
+      <div class="admin-global-bar__actions">
+        <a class="icon-btn mono" href="admin.html" data-nav>Admin Panel</a>
+        <a class="icon-btn mono" href="history.html" data-nav>Manage Logs</a>
+        <button type="button" class="admin-logout-btn mono" id="globalLogoutBtn">Log Out</button>
+      </div>
+    `;
+    navWrap.appendChild(bar);
+    $('#globalLogoutBtn', bar)?.addEventListener('click', performLogout);
+  }
+
   // ========================================================================
   // 1. Cinematic Animated Page Transitions
   // ========================================================================
@@ -949,6 +999,7 @@
         if (!r.ok) throw new Error(d.error || 'Invalid credentials');
         setAdminToken(d.token);
         showToast(`Welcome back, ${d.username}`);
+        renderGlobalAdminBar({ authenticated: true, username: d.username });
         showView(true, d.username);
       } catch (err) {
         loginErr.textContent = err.message;
@@ -959,11 +1010,7 @@
       }
     });
 
-    $('#logoutBtn')?.addEventListener('click', () => {
-      setAdminToken('');
-      showToast('Signed out');
-      showView(false);
-    });
+    $('#logoutBtn')?.addEventListener('click', performLogout);
 
     $('#clearAllLogsBtn')?.addEventListener('click', async () => {
       if (!window.confirm('Delete ALL query logs from MongoDB?')) return;
@@ -1006,6 +1053,7 @@
   initNeuralCanvas();
   initSharedMotion();
   refreshGlobalHealth();
+  checkAdminSession().then(renderGlobalAdminBar);
 
   if (currentPage === 'studio') initStudioPage();
   if (currentPage === 'architecture') initArchitecturePage();
