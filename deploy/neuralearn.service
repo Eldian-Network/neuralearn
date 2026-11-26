@@ -1,0 +1,31 @@
+# systemd service to run NeuraLearn AI backend continuously on 141.94.175.194
+# Served publicly via Nginx at https://neuralearn.eldian-network.tech
+#
+# Install on server:
+#   Update WorkingDirectory and User below if your repo path differs.
+#   sudo cp deploy/neuralearn.service /etc/systemd/system/neuralearn.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now neuralearn
+#   sudo systemctl status neuralearn
+
+[Unit]
+Description=NeuraLearn AI Demonstration Backend (neuralearn.eldian-network.tech)
+After=network.target mongod.service
+Wants=mongod.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/neuralearn/backend
+Environment=NODE_ENV=production
+Environment=HOST=0.0.0.0
+Environment=PORT=5000
+Environment=PUBLIC_DOMAIN=neuralearn.eldian-network.tech
+Environment=PUBLIC_SERVER_IP=141.94.175.194
+Environment=MONGODB_URI=mongodb://127.0.0.1:27017/neuralearn
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

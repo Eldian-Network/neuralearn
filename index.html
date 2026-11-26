@@ -1,244 +1,476 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI-Powered Adaptive Study Platform | GCET</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500&display=swap">
-<style>
-:root{--bg:#0c0d12;--s1:#14161d;--s2:#1b1e27;--ln:#272b37;--tx:#eceef4;--mu:#8d94a8;--ac:#ffd84d;--ink:#17140a;--e:cubic-bezier(.16,1,.3,1);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--tx);font:400 17px/1.55 'Bricolage Grotesque',system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
-.mono,.tag{font:500 12.5px 'JetBrains Mono',ui-monospace,monospace}
-.tag{color:var(--mu);display:block;margin-bottom:22px}
-.pg{position:fixed;top:0;left:0;right:0;height:2px;background:var(--ac);transform-origin:0 0;transform:scaleX(0);z-index:60}
-.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:rgba(12,13,18,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
-.brand{font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
-.brand i{width:14px;height:14px;border-radius:4px;background:var(--ac);animation:spin 6s linear infinite}
-.nav nav{display:flex;gap:28px;color:var(--mu);font-size:15px}.nav nav a:hover{color:var(--tx)}
-@keyframes spin{50%{transform:rotate(90deg) scale(.8);border-radius:50%}to{transform:rotate(180deg)}}
-.btn{display:inline-flex;align-items:center;padding:14px 26px;border-radius:99px;background:var(--ac);color:var(--ink);font-weight:600;transition:transform .4s var(--e),box-shadow .4s}
-.btn:hover{box-shadow:0 10px 40px -8px rgba(255,216,77,.55)}.btn.g{background:transparent;color:var(--tx);border:1px solid var(--ln)}.btn.sm{padding:9px 18px;font-size:14px}
-.hero{position:relative;padding:96px 24px 90px;text-align:center;overflow:hidden;--hx:50%;--hy:25%}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--ln) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,var(--ln) 1px,transparent 1px) 0 0/56px 56px;-webkit-mask:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 72%);mask:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 72%);animation:gm 14s linear infinite}
-.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(520px circle at var(--hx) var(--hy),rgba(139,123,255,.2),transparent 62%);pointer-events:none}
-@keyframes gm{to{background-position:0 56px,56px 0}}
-.hero>*{position:relative;z-index:1}
-h1{font-size:clamp(44px,9.2vw,124px);line-height:.95;letter-spacing:-.045em;font-weight:700;max-width:11ch;margin:0 auto 28px}
-h2{font-size:clamp(34px,5.4vw,66px);line-height:1;letter-spacing:-.035em;font-weight:650;max-width:15ch}
-.lead{max-width:60ch;margin:0 auto 36px;color:var(--mu);font-size:19px}
-.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
-.w>span{display:inline-block;transform:translateY(108%);transition:transform 1.15s var(--e) calc(var(--i)*70ms + var(--b,0ms))}
-.in .w>span{transform:none}
-.rv{opacity:0;transform:translateY(30px) scale(.98);filter:blur(8px);transition:opacity 1s var(--e) var(--d,0ms),transform 1s var(--e) var(--d,0ms),filter 1s var(--e) var(--d,0ms)}
-.rv.in{opacity:1;transform:none;filter:none}
-.rv.sc{transform:translateY(40px) rotate(var(--r,0deg))}.rv.sc.in{transform:none}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:64px}
-.demo{max-width:980px;margin:0 auto;background:var(--s1);border:1px solid var(--ln);border-radius:24px;text-align:left;overflow:hidden;box-shadow:0 40px 120px -40px rgba(139,123,255,.35)}
-.dbar{display:flex;align-items:center;gap:7px;padding:13px 18px;border-bottom:1px solid var(--ln);color:var(--mu)}.dbar i{width:10px;height:10px;border-radius:50%;background:var(--ln)}.dbar span{margin-left:10px}
-.prompt{padding:22px 24px 8px;font:500 18px 'JetBrains Mono',monospace;min-height:62px;overflow-wrap:anywhere}.prompt b{color:var(--ac)}
-.caret{display:inline-block;width:9px;height:1.1em;background:var(--ac);vertical-align:-.2em;margin-left:3px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
-.agents{display:flex;gap:8px;flex-wrap:wrap;padding:12px 24px}
-.agents span{padding:6px 14px;border-radius:99px;border:1px solid var(--ln);color:var(--mu);font:500 13px 'JetBrains Mono',monospace;transition:.4s var(--e)}
-.agents .on{border-color:var(--ac);color:var(--ac);box-shadow:0 0 20px rgba(255,216,77,.28)}.agents .done{border-color:#3d4356;color:var(--tx)}.agents .done::before{content:"\2713  "}
-.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:8px 24px 24px}
-.o{background:var(--s2);border:1px solid var(--ln);border-radius:14px;padding:18px;opacity:.2;transform:translateY(16px);transition:.8s var(--e)}.o.show{opacity:1;transform:none}
-.o h4{font:500 12px 'JetBrains Mono',monospace;color:var(--ac);margin-bottom:12px;font-weight:500}
-.o ul,.o ol{padding-left:18px;font-size:14px;color:var(--mu);display:grid;gap:8px}
-.vid{display:flex;align-items:center;gap:12px;height:74px;border-radius:10px;background:#0f1117;padding:0 14px;margin-bottom:10px}
-.play{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ac);position:relative}.play::after{content:"";position:absolute;left:13px;top:10px;border:7px solid transparent;border-left:11px solid var(--ink);border-right:0}
-.vb{flex:1;height:4px;border-radius:4px;background:var(--ln);overflow:hidden}.vb u{display:block;height:100%;background:var(--ac);transform-origin:0;transform:scaleX(0)}
-.show .vb u,.pane.on .vb u{animation:vp 5s linear infinite}@keyframes vp{to{transform:scaleX(1)}}
-.mq{overflow:hidden;border-block:1px solid var(--ln);padding:18px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.mq div{display:flex;gap:14px;width:max-content;animation:mq 42s linear infinite}.mq span{white-space:nowrap;padding:8px 20px;border:1px solid var(--ln);border-radius:99px;color:var(--mu)}
-@keyframes mq{to{transform:translateX(-50%)}}
-section{padding:130px 24px 0;max-width:1160px;margin:0 auto}
-section>p.sub{color:var(--mu);max-width:56ch;margin-top:22px;font-size:18px}
-.grid{display:grid;gap:16px;margin-top:56px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-.card{position:relative;background:var(--s1);border:1px solid var(--ln);border-radius:20px;padding:30px;overflow:hidden;transition:border-color .4s,transform .6s var(--e)}
-.card::before{content:"";position:absolute;inset:0;background:radial-gradient(340px circle at var(--mx,50%) var(--my,0),rgba(255,216,77,.11),transparent 60%);opacity:0;transition:opacity .4s}
-.card:hover{border-color:#4a4f60}.card:hover::before{opacity:1}
-.card>*{position:relative}.card h3{font-size:22px;letter-spacing:-.02em;margin-bottom:10px;line-height:1.15}.card p{color:var(--mu);font-size:16px}
-.card .tag{margin-bottom:34px}.card.f::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:var(--ac);transform:scaleX(0);transform-origin:0;transition:transform .7s var(--e)}.card.f:hover::after{transform:scaleX(1)}
-.tabs{display:grid;grid-template-columns:1fr 1.15fr;gap:28px;margin-top:56px}
-.tl{position:relative;display:grid;gap:6px;align-content:start}
-.tl button{all:unset;cursor:pointer;display:block;padding:22px 26px;border-radius:16px;color:var(--mu);transition:.4s var(--e)}
-.tl button:focus-visible{outline:2px solid var(--ac)}.tl button.on{background:var(--s1);color:var(--tx)}.tl b{display:block;font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
-.ind{position:absolute;left:0;top:0;width:3px;border-radius:3px;background:var(--ac);transition:transform .6s var(--e),height .6s var(--e)}
-.tp{position:relative;min-height:340px;background:var(--s1);border:1px solid var(--ln);border-radius:24px;overflow:hidden}
-.pane{position:absolute;inset:0;padding:30px;opacity:0;pointer-events:none}.pane.on{opacity:1;pointer-events:auto;animation:wipe .9s var(--e)}
-@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-.pane h4{font-size:24px;letter-spacing:-.02em;margin-bottom:18px}.pane .vid{height:140px}.pane .vid .play{width:52px;height:52px}.pane .vid .play::after{left:20px;top:15px;border-width:11px 0 11px 17px}
-.pane li{list-style:none;padding:12px 0;border-bottom:1px solid var(--ln);color:var(--mu)}
-mark{color:var(--tx);background:linear-gradient(var(--ac),var(--ac)) 0 92%/0 .5em no-repeat;transition:background-size .9s var(--e) .5s}.pane.on mark,.o.show mark{background-size:100% .5em;color:var(--tx)}
-.pane.on li{animation:up .8s var(--e) both;animation-delay:calc(var(--n)*140ms + 200ms)}@keyframes up{from{opacity:0;transform:translateY(14px)}}
-.pane li::before{content:attr(data-k);font:500 12px 'JetBrains Mono',monospace;color:var(--ac);margin-right:12px}
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;position:relative;margin-top:68px;--p:0}
-.flow::before,.flow::after{content:"";position:absolute;left:0;right:0;top:27px;height:2px;background:var(--ln)}
-.flow::after{background:var(--ac);transform-origin:0 0;transform:scaleX(var(--p));box-shadow:0 0 18px var(--ac)}
-.dot{width:56px;height:56px;border-radius:50%;background:var(--bg);border:2px solid var(--ln);display:grid;place-items:center;font:500 16px 'JetBrains Mono',monospace;color:var(--mu);position:relative;z-index:1;transition:.6s var(--e)}
-.st.on .dot{background:var(--ac);color:var(--ink);border-color:var(--ac);box-shadow:0 0 0 9px rgba(255,216,77,.14);transform:scale(1.1)}
-.st h3{margin:22px 0 6px;font-size:20px;letter-spacing:-.02em}.st p{color:var(--mu);font-size:15px}.st h3,.st p{opacity:.3;transition:opacity .6s}.st.on h3,.st.on p{opacity:1}
-.net{width:100%;margin-top:48px;overflow:visible}.nd circle{fill:var(--s1);stroke:var(--ln);stroke-width:2;animation:pl 5s infinite;animation-delay:var(--t)}.nd text{fill:var(--mu);font:500 22px 'JetBrains Mono',monospace;text-anchor:middle}
-.nd.hot circle{animation:none;stroke:var(--ac);fill:#2a2511}.nd.hot text{fill:var(--tx)}
-@keyframes pl{0%,10%{stroke:var(--ac);fill:#2a2511;r:30}30%,100%{stroke:var(--ln);fill:var(--s1);r:26}}
-.big{font-size:clamp(64px,9vw,120px);font-weight:700;letter-spacing:-.05em;line-height:1;margin:20px 0 14px;display:block}.big i{font-style:normal;color:var(--mu);font-size:.5em;letter-spacing:-.03em}
-.fin{margin-top:56px;max-width:62ch;font-size:clamp(20px,2.4vw,28px);line-height:1.3;letter-spacing:-.02em}
-.ty{overflow:hidden;margin-top:150px;white-space:nowrap}.ty div{display:inline-block;animation:mq 30s linear infinite;font-size:clamp(70px,13vw,190px);font-weight:700;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px #3d4356}
-.end{text-align:center;padding:60px 24px 70px}.end h2{max-width:none;margin:0 auto 18px}.end p{color:var(--mu)}
-footer{padding:26px 24px;border-top:1px solid var(--ln);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mu);font-size:14px}
-@media(max-width:860px){.nav nav{display:none}.g3,.g2,.g4,.outs,.tabs{grid-template-columns:1fr}section{padding-top:96px}.tp{min-height:380px}
-.flow{grid-template-columns:1fr;gap:34px}.flow::before,.flow::after{left:27px;right:auto;top:0;bottom:0;width:2px}.flow::after{transform-origin:0 0;transform:scaleY(var(--p))}
-.st{display:grid;grid-template-columns:56px 1fr;column-gap:20px}.st h3{margin:8px 0 4px}.dot{grid-row:span 2}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none;filter:none}.w>span{transform:none}}
-</style></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05060b">
+  <title>NeuraLearn AI — Multi-Agent Adaptive Study Platform | GCET</title>
+  <meta name="description" content="NeuraLearn AI deploys specialized Orchestrator, Video, Summary, and Explanation agents backed by MongoDB to transform any student query into a unified learning package.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
 <body>
-<div class="pg"></div>
-<header class="nav"><a class="brand" href="#top"><i></i>Adaptive Study</a>
-<nav><a href="#problem">Problem</a><a href="#solution">Solution</a><a href="#flow">How it works</a><a href="#agents">Agents</a><a href="#impact">Impact</a></nav>
-<a class="btn sm" href="#demo">Live demo</a></header>
+  <!-- Scroll Progress Rail & Ambient Neural Canvas -->
+  <div class="scroll-rail" aria-hidden="true"><div class="scroll-rail__fill" id="scrollFill"></div></div>
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="neuralBg" aria-hidden="true"></canvas>
 
-<main id="top">
-<div class="hero" id="hero">
-<span class="tag rv">[ Galgotias College of Engineering &amp; Technology, Greater Noida ]</span>
-<h1 class="mk" style="--b:200ms">AI-Powered Adaptive Study Platform</h1>
-<p class="lead rv" style="--d:700ms">Intelligent AI agents find the right educational videos, concise summaries, and detailed explanations for whatever topic or question a student asks.</p>
-<div class="cta rv" style="--d:850ms"><a class="btn" href="#demo">Watch it work</a><a class="btn g" href="#flow">See how it works</a></div>
-<div class="demo rv" id="demo" style="--d:1000ms">
-<div class="dbar mono"><i></i><i></i><i></i><span>study-agents, sample session</span></div>
-<div class="prompt"><b>$</b> <span id="typed"></span><i class="caret"></i></div>
-<div class="agents mono" id="ag"><span>Research</span><span>Curator</span><span>Summarizer</span><span>Tutor</span></div>
-<div class="outs">
-<div class="o"><h4>video</h4><div class="vid"><div class="play"></div><div class="vb"><u></u></div></div><p style="font-size:14px;color:var(--mu)" id="v"></p></div>
-<div class="o"><h4>summary</h4><ul id="s"></ul></div>
-<div class="o"><h4>explanation</h4><ol id="e"></ol></div>
-</div></div></div>
+  <!-- Floating Glassmorphic Navigation -->
+  <div class="nav-wrap">
+    <header class="nav" id="topNav">
+      <a class="brand" href="#top">
+        <span class="brand__orb" aria-hidden="true"></span>
+        <span>NeuraLearn AI</span>
+        <span class="brand__sub mono">GCET</span>
+      </a>
 
-<div class="mq" id="mq"><div><span>Operating Systems</span><span>DBMS</span><span>Data Structures</span><span>Computer Networks</span><span>Machine Learning</span><span>Thermodynamics</span><span>Signals and Systems</span><span>Engineering Mathematics</span></div></div>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#studio">Live Studio</a>
+        <a href="#architecture">Agents</a>
+        <a href="#flow">How It Works</a>
+        <a href="#database">MongoDB</a>
+        <a href="#impact">Impact</a>
+      </nav>
 
-<section id="problem"><span class="tag rv">[ the problem ]</span>
-<h2 class="mk">Learning today is scattered across too many places</h2>
-<div class="grid g3 st2">
-<div class="card sp rv sc" style="--r:-4deg"><h3>Endless searching</h3><p>Students waste hours hunting for the right video, article, or explanation across scattered platforms.</p></div>
-<div class="card sp rv sc" style="--r:3deg"><h3>Information overload</h3><p>Long lectures and dense articles bury the one concept a student actually needs right now.</p></div>
-<div class="card sp rv sc" style="--r:-2deg"><h3>No instant guidance</h3><p>Doubts strike at 2 AM, but personal tutors and mentors aren't always available on demand.</p></div>
-</div></section>
+      <div class="nav__actions">
+        <span class="status-pill mono" id="navStatus">
+          <span class="status-pill__dot"></span>
+          <span id="navStatusText">Checking API...</span>
+        </span>
+        <a class="btn btn--primary btn--sm mag" href="#studio">Launch Studio</a>
+      </div>
+    </header>
+  </div>
 
-<section id="solution"><span class="tag rv">[ our solution ]</span>
-<h2 class="mk">One intelligent platform. Three ways to learn.</h2>
-<p class="sub rv">The platform reads a student's question or topic, then routes it through AI agents that fetch, filter, and shape the most relevant learning material in real time.</p>
-<div class="tabs rv">
-<div class="tl" id="tl"><i class="ind"></i>
-<button class="on"><b>Relevant videos</b>Curated educational videos matched precisely to the topic asked.</button>
-<button><b>Concise summaries</b>Long material distilled into clear, exam-ready summaries.</button>
-<button><b>Detailed explanations</b>Step-by-step explanations that build real conceptual clarity.</button></div>
-<div class="tp">
-<div class="pane on"><h4>Deadlock explained with a real example</h4><div class="vid"><div class="play"></div><div class="vb"><u></u></div></div><p style="color:var(--mu)">Picked from trusted sources and matched to the exact topic asked.</p></div>
-<div class="pane"><h4>Deadlock in 3 lines</h4><ul><li style="--n:0" data-k="1">Processes <mark>wait on each other forever</mark>.</li><li style="--n:1" data-k="2">It needs <mark>circular wait</mark> plus three other conditions.</li><li style="--n:2" data-k="3">Break any one condition to <mark>prevent it</mark>.</li></ul></div>
-<div class="pane"><h4>Step by step</h4><ul><li style="--n:0" data-k="step 1">Two processes each hold a resource the other needs.</li><li style="--n:1" data-k="step 2">Draw the wait-for graph and look for a cycle.</li><li style="--n:2" data-k="step 3">Prevent it by <mark>ordering resource requests</mark>.</li></ul></div>
-</div></div></section>
+  <main id="top">
+    <!-- Hero + Flagship Interactive AI Studio -->
+    <section class="hero">
+      <div class="hero__eyebrow rv">
+        <span class="dot"></span>
+        <span class="mono">B.Tech Final Year Project &bull; GCET, Greater Noida &bull; neuralearn.eldian-network.tech</span>
+      </div>
 
-<section id="flow"><span class="tag rv">[ system flow ]</span>
-<h2 class="mk">How it works</h2>
-<div class="flow">
-<div class="st"><div class="dot">1</div><h3>Student asks</h3><p>A topic or question is typed into the platform.</p></div>
-<div class="st"><div class="dot">2</div><h3>AI agents activate</h3><p>Specialized agents interpret intent and plan a response.</p></div>
-<div class="st"><div class="dot">3</div><h3>Fetch and filter</h3><p>Agents search, rank, and select the best resources.</p></div>
-<div class="st"><div class="dot">4</div><h3>Synthesize</h3><p>Content is summarized and structured for clarity.</p></div>
-<div class="st"><div class="dot">5</div><h3>Student learns</h3><p>Videos, summaries and explanations delivered instantly.</p></div>
-</div></section>
+      <h1 class="mk">Learn Smarter with <span class="gradient-text">Intelligent AI Agents</span></h1>
 
-<section id="features"><span class="tag rv">[ key features ]</span>
-<h2 class="mk">Built for how students actually learn</h2>
-<div class="grid g3 stg">
-<div class="card sp f rv"><h3>Multi-agent architecture</h3><p>Specialized agents collaborate instead of one generic model doing everything.</p></div>
-<div class="card sp f rv"><h3>Curated video retrieval</h3><p>Pulls the most relevant, high-quality educational videos for any topic.</p></div>
-<div class="card sp f rv"><h3>Smart summarization</h3><p>Condenses long content into clear, structured, exam-ready notes.</p></div>
-<div class="card sp f rv"><h3>Concept-level explanations</h3><p>Breaks down difficult ideas step by step, in plain language.</p></div>
-<div class="card sp f rv"><h3>Real-time response</h3><p>Answers and resources are generated the moment a query is asked.</p></div>
-<div class="card sp f rv"><h3>Personalized to the learner</h3><p>Adapts depth and format to the student's question and level.</p></div>
-</div></section>
+      <p class="hero__lead rv" style="--d:160ms">
+        Type any engineering topic or exam doubt. Our multi-agent pipeline orchestrates curated educational videos, concise exam-ready summaries, and adaptive step-by-step explanations—backed in real time by MongoDB.
+      </p>
 
-<section id="agents"><span class="tag rv">[ under the hood ]</span>
-<h2 class="mk">Meet the AI agents</h2>
-<p class="sub rv">Each agent specializes in one part of the learning pipeline, working together like a research team.</p>
-<svg class="net rv" viewBox="0 0 800 130" role="img" aria-label="Query flows through the Research, Curator, Summarizer and Tutor agents">
-<path d="M100 50H700" stroke="#272b37" stroke-width="2" stroke-dasharray="6 8" fill="none"/>
-<g class="nd" style="--t:0s" transform="translate(100 50)"><circle r="26"/><text y="68">Research</text></g>
-<g class="nd" style="--t:1.67s" transform="translate(300 50)"><circle r="26"/><text y="68">Curator</text></g>
-<g class="nd" style="--t:3.33s" transform="translate(500 50)"><circle r="26"/><text y="68">Summarizer</text></g>
-<g class="nd" style="--t:4.9s" transform="translate(700 50)"><circle r="26"/><text y="68">Tutor</text></g>
-<circle r="7" fill="#ffd84d" style="filter:drop-shadow(0 0 8px #ffd84d)"><animateMotion dur="5s" repeatCount="indefinite" path="M100 50H700"/></circle></svg>
-<div class="grid g4 sta" style="margin-top:36px">
-<div class="card sp ac rv"><h3>Research agent</h3><p>Understands the query and searches trusted sources for relevant material.</p></div>
-<div class="card sp ac rv"><h3>Curator agent</h3><p>Filters and ranks results, keeping only the most useful, accurate content.</p></div>
-<div class="card sp ac rv"><h3>Summarizer agent</h3><p>Converts long-form content into concise, structured summaries.</p></div>
-<div class="card sp ac rv"><h3>Tutor agent</h3><p>Generates step-by-step explanations tailored to the student's level.</p></div>
-</div></section>
+      <div class="hero__cta rv" style="--d:260ms">
+        <a class="btn btn--primary mag" href="#studio">
+          <span>Try Live Multi-Agent Studio</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <a class="btn btn--ghost mag" href="#database">Explore MongoDB Knowledge Base</a>
+        <span class="kbd-hint mono">Quick focus <kbd>/</kbd></span>
+      </div>
 
-<section id="stack"><span class="tag rv">[ technology ]</span>
-<h2 class="mk">Powered by a modern AI stack</h2>
-<div class="grid g4 stk">
-<div class="card sp rv"><span class="tag">llm</span><h3>LLM reasoning layer</h3><p>Large language models power query understanding and explanation generation.</p></div>
-<div class="card sp rv"><span class="tag">agents</span><h3>Multi-agent orchestration</h3><p>Coordinates specialized agents for search, curation, and synthesis.</p></div>
-<div class="card sp rv"><span class="tag">cloud</span><h3>Cloud-based delivery</h3><p>Scalable backend so the platform is fast and available anytime.</p></div>
-<div class="card sp rv"><span class="tag">apis</span><h3>Video and content APIs</h3><p>Connects to educational video and content sources in real time.</p></div>
-</div></section>
+      <!-- Flagship Interactive Studio -->
+      <div class="studio-shell rv" id="studioShell" style="--d:340ms">
+        <div class="studio" id="studio">
+          <div class="studio__bar mono">
+            <div class="studio__lights">
+              <i></i><i></i><i></i>
+              <span class="studio__title">neuralearn-orchestrator &mdash; live multi-agent session</span>
+            </div>
+            <div class="studio__bar-right">
+              <span class="status-pill mono" id="apiBadge">
+                <span class="status-pill__dot"></span>
+                <span id="apiBadgeText">connecting...</span>
+              </span>
+            </div>
+          </div>
 
-<section id="impact"><span class="tag rv">[ impact ]</span>
-<h2 class="mk">Why it matters for students</h2>
-<div class="grid g3 sti">
-<div class="card sp rv"><span class="big"><b data-n="24">24</b><i>/7</i></span><p>On-demand learning support, no waiting for a tutor.</p></div>
-<div class="card sp rv"><span class="big"><b data-n="1">1</b><i> query</i></span><p>Video, summary and explanation delivered from a single question.</p></div>
-<div class="card sp rv"><span class="big"><b data-n="3">3</b><i>-in-1</i></span><p>Search, summarization and tutoring combined in one platform.</p></div>
-</div>
-<p class="fin mk">By combining relevant videos, concise summaries, and clear explanations into one AI-driven experience, the platform helps students spend less time searching and more time actually learning.</p>
-</section>
+          <!-- Interactive Command Input -->
+          <div class="studio__composer">
+            <form class="ask-row" id="askForm" autocomplete="off">
+              <span class="ask-row__icon mono" aria-hidden="true">&gt;_</span>
+              <input
+                id="qInput"
+                type="text"
+                list="topicSuggestions"
+                placeholder="Ask any topic (e.g., Explain deadlock, Normalization, Docker, Fourier transform)..."
+                aria-label="Enter a topic or question"
+              >
+              <datalist id="topicSuggestions"></datalist>
 
-<div class="ty" aria-hidden="true"><div>Thank you &nbsp; Thank you &nbsp; Thank you &nbsp; Thank you &nbsp; Thank you &nbsp; Thank you &nbsp;</div></div>
-<div class="end"><h2 class="mk">BETA MODE</h2><p class="rv">AI-Powered Adaptive Study Platform<br>GCET, Greater Noida</p></div>
-</main>
-<footer><span>Galgotias College of Engineering &amp; Technology, Greater Noida</span><span>Major project prototype</span></footer>
+              <div class="depth-seg mono" id="depthSeg" role="radiogroup" aria-label="Explanation depth">
+                <div class="depth-seg__thumb" id="depthThumb"></div>
+                <button type="button" data-level="beginner">Basic</button>
+                <button type="button" data-level="intermediate" class="on">Std</button>
+                <button type="button" data-level="advanced">Deep</button>
+              </div>
 
-<script>
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-/* word-mask text reveal */
-$$('.mk').forEach(el=>{let i=0;el.innerHTML=el.textContent.trim().split(/\s+/).map(w=>`<span class="w"><span style="--i:${i++}">${w}</span></span>`).join(' ')});
-/* stagger groups */
-$$('.grid').forEach(g=>[...g.children].forEach((c,i)=>c.style.setProperty('--d',i*90+'ms')));
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-addEventListener('load',()=>$$('.rv,.mk').forEach(el=>io.observe(el)));
-/* count-up */
-const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;co.unobserve(e.target);const el=e.target,n=+el.dataset.n,t0=performance.now();(function f(t){const k=Math.min((t-t0)/1600,1);el.textContent=Math.round(n*(1-Math.pow(1-k,4)));k<1&&requestAnimationFrame(f)})(t0)}),{threshold:.7});
-$$('[data-n]').forEach(el=>co.observe(el));
-/* pointer effects: card spotlight, hero glow, magnetic buttons */
-$$('.sp').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}));
-const hero=$('#hero');hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();hero.style.setProperty('--hx',e.clientX-r.left+'px');hero.style.setProperty('--hy',e.clientY-r.top+'px')});
-$$('.btn').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.2}px,${(e.clientY-r.top-r.height/2)*.3}px)`});b.addEventListener('pointerleave',()=>b.style.transform='')});
-/* marquee loop */
-const mq=$('#mq div');mq.innerHTML+=mq.innerHTML;
-/* tabs */
-const tb=$$('#tl button'),pn=$$('.pane'),ind=$('.ind');
-function tab(i){tb.forEach((b,k)=>b.classList.toggle('on',k==i));pn.forEach((p,k)=>p.classList.toggle('on',k==i));const b=tb[i];ind.style.transform=`translateY(${b.offsetTop}px)`;ind.style.height=b.offsetHeight+'px'}
-tb.forEach((b,i)=>b.addEventListener('click',()=>tab(i)));addEventListener('load',()=>tab(0));addEventListener('resize',()=>tab(tb.findIndex(b=>b.classList.contains('on'))));
-/* agent hover */
-const nd=$$('.nd');$$('.ac').forEach((c,i)=>{c.addEventListener('pointerenter',()=>nd[i].classList.add('hot'));c.addEventListener('pointerleave',()=>nd[i].classList.remove('hot'))});
-/* scroll progress + flow */
-const bar=$('.pg'),fl=$('.flow'),sts=$$('.st');
-function sc(){const h=document.documentElement;bar.style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;const r=fl.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.78-r.top)/(r.height+innerHeight*.08)));fl.style.setProperty('--p',p);sts.forEach((s,i)=>s.classList.toggle('on',p>i/5+.02))}
-addEventListener('scroll',sc,{passive:true});sc();
-/* hero demo */
-const Q=[
-{q:"Explain deadlock in operating systems",v:"Deadlock explained with a real example, 11:42",s:["Processes <mark>wait on each other</mark> forever","Needs circular wait plus three more conditions","Break any one to prevent it"],e:["Two processes each hold what the other needs","Draw the wait-for graph and find the cycle","Prevent it by ordering requests"]},
-{q:"What is normalization in DBMS?",v:"1NF to BCNF in one sitting, 14:05",s:["Organizes tables to <mark>remove redundancy</mark>","Each normal form removes one anomaly","Most designs stop at 3NF or BCNF"],e:["Start with a table repeating a customer's address","Split it so every fact is stored once","Check each step against the normal forms"]},
-{q:"Derive Bernoulli's equation",v:"Bernoulli from energy conservation, 9:18",s:["Energy per unit volume stays <mark>constant</mark> along a streamline","Pressure, kinetic and potential terms trade off","Assumes steady, inviscid, incompressible flow"],e:["Apply work-energy to a fluid element","Substitute pressure work and gravity terms","Divide through and collect the terms"]}];
-const sleep=ms=>new Promise(r=>setTimeout(r,ms)),T=$('#typed'),AG=$$('#ag span'),OS=$$('.o');
-const fill=d=>{$('#v').textContent=d.v;$('#s').innerHTML=d.s.map(x=>`<li>${x}</li>`).join('');$('#e').innerHTML=d.e.map(x=>`<li>${x}</li>`).join('')};
-async function demo(){await sleep(1500);for(let k=0;;k++){const d=Q[k%Q.length];OS.forEach(o=>o.classList.remove('show'));AG.forEach(a=>a.className='');T.textContent='';
-for(const c of d.q){T.textContent+=c;await sleep(34)}await sleep(350);
-for(const a of AG){a.className='on';await sleep(650);a.className='done'}
-fill(d);for(const o of OS){o.classList.add('show');await sleep(260)}await sleep(5200)}}
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){fill(Q[0]);T.textContent=Q[0].q;OS.forEach(o=>o.classList.add('show'));AG.forEach(a=>a.className='done')}else demo();
-</script>
-</body></html>
+              <button class="ask-submit" id="qBtn" type="submit">
+                <span>Run Agents</span>
+                <span aria-hidden="true">&#9889;</span>
+              </button>
+            </form>
+
+            <div class="chips-row" id="chips">
+              <span class="chips-label mono">Try:</span>
+              <button class="chip" type="button" data-q="Explain deadlock in operating systems">Deadlock (OS)</button>
+              <button class="chip" type="button" data-q="What is normalization in DBMS?">DBMS Normalization</button>
+              <button class="chip" type="button" data-q="Explain gradient descent in machine learning">Gradient Descent</button>
+              <button class="chip" type="button" data-q="Derive Bernoulli's equation">Bernoulli's Eq</button>
+              <button class="chip" type="button" data-q="How does Docker containerization work?">Docker (Live Synth)</button>
+              <button class="chip chip--shuffle mono" type="button" id="shuffleBtn">&#8635; Surprise Me</button>
+            </div>
+          </div>
+
+          <!-- Echo & Live Telemetry -->
+          <div class="studio__status">
+            <div class="prompt-echo mono">
+              <b>query $</b>
+              <span id="typed"></span><i class="caret" id="caret"></i>
+            </div>
+            <div class="telemetry-strip mono" id="telemetryStrip">
+              <span class="tele-tag">idle showcase</span>
+            </div>
+          </div>
+
+          <!-- 4-Agent Execution Rail -->
+          <div class="agent-rail mono" id="agentRail">
+            <div class="agent-node" data-agent="0">
+              <div class="agent-node__top"><span>01 Orchestrator</span><span class="agent-node__ms" data-ms>--</span></div>
+              <div class="agent-node__bar"><i></i></div>
+            </div>
+            <div class="agent-node" data-agent="1">
+              <div class="agent-node__top"><span>02 Video Agent</span><span class="agent-node__ms" data-ms>--</span></div>
+              <div class="agent-node__bar"><i></i></div>
+            </div>
+            <div class="agent-node" data-agent="2">
+              <div class="agent-node__top"><span>03 Summary Agent</span><span class="agent-node__ms" data-ms>--</span></div>
+              <div class="agent-node__bar"><i></i></div>
+            </div>
+            <div class="agent-node" data-agent="3">
+              <div class="agent-node__top"><span>04 Explanation</span><span class="agent-node__ms" data-ms>--</span></div>
+              <div class="agent-node__bar"><i></i></div>
+            </div>
+          </div>
+
+          <!-- Unified 3-Column Learning Output -->
+          <div class="output-grid" id="outputGrid">
+            <article class="out-card" id="outVideo">
+              <div class="out-card__head">
+                <span class="out-card__label mono">&#9654; Curated Videos</span>
+                <span class="mono" style="font-size:11px;color:var(--muted)" id="vidCount">Video Agent</span>
+              </div>
+              <div class="vid-list" id="vList"></div>
+            </article>
+
+            <article class="out-card" id="outSummary">
+              <div class="out-card__head">
+                <span class="out-card__label out-card__label--gold mono">&#9733; Concise Summary</span>
+                <button class="icon-btn mono" type="button" id="copySummaryBtn">Copy</button>
+              </div>
+              <ul class="summary-list" id="sList"></ul>
+              <div class="exam-tip" id="examTip" hidden></div>
+            </article>
+
+            <article class="out-card" id="outExplain">
+              <div class="out-card__head">
+                <span class="out-card__label out-card__label--violet mono">&#9670; Adaptive Explanation</span>
+                <span class="mono" style="font-size:11px;color:var(--muted)" id="depthBadge">intermediate</span>
+              </div>
+              <ol class="explain-list" id="eList"></ol>
+              <div class="example-box" id="exampleBox" hidden></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subject Marquee (Clickable!) -->
+    <div class="marquee" aria-label="Supported engineering subjects">
+      <div class="marquee__track" id="marqueeTrack">
+        <button class="marquee__item" data-q="Explain deadlock in operating systems">Operating Systems</button>
+        <button class="marquee__item" data-q="What is normalization in DBMS?">DBMS</button>
+        <button class="marquee__item" data-q="Explain dynamic programming memoization and tabulation">Data Structures &amp; Algorithms</button>
+        <button class="marquee__item" data-q="Explain OSI model and TCP/IP layers">Computer Networks</button>
+        <button class="marquee__item" data-q="Explain neural networks and backpropagation">Machine Learning</button>
+        <button class="marquee__item" data-q="Explain laws of thermodynamics">Thermodynamics</button>
+        <button class="marquee__item" data-q="Explain Fourier transform in signals and systems">Signals &amp; Systems</button>
+        <button class="marquee__item" data-q="Explain eigenvalues and eigenvectors">Engineering Mathematics</button>
+      </div>
+    </div>
+
+    <!-- Problem Statement -->
+    <section class="band" id="problem">
+      <span class="eyebrow mono rv">The Problem</span>
+      <h2 class="mk">Studying today is scattered across too many sources</h2>
+      <p class="band__lead rv">Students juggle ten tabs just to understand a single exam concept. NeuraLearn collapses search, curation, summarization, and tutoring into one instant request.</p>
+
+      <div class="grid g3">
+        <div class="card tilt rv" style="--d:0ms">
+          <div class="card__icon mono">01</div>
+          <h3>Endless Searching</h3>
+          <p>Students waste hours hunting through ad-heavy tutorials and inconsistent blogs instead of actually studying.</p>
+        </div>
+        <div class="card tilt rv" style="--d:90ms">
+          <div class="card__icon card__icon--violet mono">02</div>
+          <h3>Information Overload</h3>
+          <p>Hour-long lectures and dense textbooks bury the core mental model needed for exams and labs.</p>
+        </div>
+        <div class="card tilt rv" style="--d:180ms">
+          <div class="card__icon card__icon--gold mono">03</div>
+          <h3>No Instant Clarity</h3>
+          <p>Doubts strike at 2 AM before exams, when mentors, TAs, and forum replies aren't available on demand.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- System Architecture (Live Interactive Multi-Agent Circuit from Slide 6) -->
+    <section class="band" id="architecture">
+      <span class="eyebrow mono rv">System Architecture</span>
+      <h2 class="mk">A multi-agent pipeline behind every answer</h2>
+      <p class="band__lead rv">Hover any agent card or run a live query above to watch signals propagate through the Orchestrator into three parallel specialist agents and MongoDB.</p>
+
+      <div class="arch-stage rv">
+        <svg class="arch-svg" viewBox="0 0 980 280" role="img" aria-label="Student Query flows to Orchestrator Agent, fans out to Video Agent, Summary Agent, and Explanation Agent, then converges into Unified Learning Response">
+          <defs>
+            <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38e8ff"/>
+              <stop offset="50%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#ffd84d"/>
+            </linearGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+
+          <!-- Paths -->
+          <path id="pIn" class="arch-edge hot" d="M 150 140 L 245 140"/>
+          <path id="pTop" class="arch-edge hot" d="M 415 140 C 460 140, 460 55, 515 55"/>
+          <path id="pMid" class="arch-edge hot" d="M 415 140 L 515 140"/>
+          <path id="pBot" class="arch-edge hot" d="M 415 140 C 460 140, 460 225, 515 225"/>
+          <path id="pOutTop" class="arch-edge hot" d="M 705 55 C 755 55, 755 140, 805 140"/>
+          <path id="pOutMid" class="arch-edge hot" d="M 705 140 L 805 140"/>
+          <path id="pOutBot" class="arch-edge hot" d="M 705 225 C 755 225, 755 140, 805 140"/>
+
+          <!-- Animated Signal Particles -->
+          <circle r="4.5" fill="#38e8ff" filter="url(#glow)"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#pIn"/></animateMotion></circle>
+          <circle r="4" fill="#38e8ff" filter="url(#glow)"><animateMotion dur="2.4s" begin="0.4s" repeatCount="indefinite"><mpath href="#pTop"/></animateMotion></circle>
+          <circle r="4" fill="#ffd84d" filter="url(#glow)"><animateMotion dur="2.1s" begin="0.5s" repeatCount="indefinite"><mpath href="#pMid"/></animateMotion></circle>
+          <circle r="4" fill="#a78bfa" filter="url(#glow)"><animateMotion dur="2.5s" begin="0.6s" repeatCount="indefinite"><mpath href="#pBot"/></animateMotion></circle>
+          <circle r="4" fill="#38e8ff" filter="url(#glow)"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite"><mpath href="#pOutTop"/></animateMotion></circle>
+          <circle r="4" fill="#ffd84d" filter="url(#glow)"><animateMotion dur="2.1s" begin="1.3s" repeatCount="indefinite"><mpath href="#pOutMid"/></animateMotion></circle>
+          <circle r="4" fill="#a78bfa" filter="url(#glow)"><animateMotion dur="2.5s" begin="1.4s" repeatCount="indefinite"><mpath href="#pOutBot"/></animateMotion></circle>
+
+          <!-- Nodes -->
+          <g class="arch-box" data-arch="query">
+            <rect x="20" y="102" width="130" height="76" rx="16"/>
+            <text x="85" y="136">Student Query</text>
+            <text class="sub" x="85" y="156">POST /api/topics</text>
+          </g>
+
+          <g class="arch-box orch" data-arch="0">
+            <rect x="245" y="96" width="170" height="88" rx="18"/>
+            <text x="330" y="134">Orchestrator</text>
+            <text class="sub" x="330" y="156">Intent &bull; MongoDB Match</text>
+          </g>
+
+          <g class="arch-box" data-arch="1">
+            <rect x="515" y="22" width="190" height="66" rx="14"/>
+            <text x="610" y="52">Video Agent</text>
+            <text class="sub" x="610" y="70">Curated Video Discovery</text>
+          </g>
+
+          <g class="arch-box" data-arch="2">
+            <rect x="515" y="107" width="190" height="66" rx="14"/>
+            <text x="610" y="137">Summary Agent</text>
+            <text class="sub" x="610" y="155">Exam-Ready Bullets</text>
+          </g>
+
+          <g class="arch-box" data-arch="3">
+            <rect x="515" y="192" width="190" height="66" rx="14"/>
+            <text x="610" y="222">Explanation Agent</text>
+            <text class="sub" x="610" y="240">Adaptive Step-by-Step</text>
+          </g>
+
+          <g class="arch-box" data-arch="out">
+            <rect x="805" y="96" width="158" height="88" rx="18"/>
+            <text x="884" y="134">Unified Output</text>
+            <text class="sub" x="884" y="156">Logged in MongoDB</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="grid g4">
+        <div class="card tilt agent-card rv" data-link-arch="0" style="--d:0ms">
+          <div class="card__icon card__icon--violet mono">OR</div>
+          <h3>Orchestrator Agent</h3>
+          <p>Classifies intent, subject, and difficulty, querying local MongoDB and routing work in parallel.</p>
+        </div>
+        <div class="card tilt agent-card rv" data-link-arch="1" style="--d:80ms">
+          <div class="card__icon mono">VA</div>
+          <h3>Video Agent</h3>
+          <p>Surfaces trusted, topic-matched lectures and dynamically builds discovery links for new concepts.</p>
+        </div>
+        <div class="card tilt agent-card rv" data-link-arch="2" style="--d:160ms">
+          <div class="card__icon card__icon--gold mono">SA</div>
+          <h3>Summary Agent</h3>
+          <p>Condenses dense academic material into crisp, high-retention bullet points and exam tips.</p>
+        </div>
+        <div class="card tilt agent-card rv" data-link-arch="3" style="--d:240ms">
+          <div class="card__icon card__icon--violet mono">EA</div>
+          <h3>Explanation Agent</h3>
+          <p>Adapts depth across Basic, Standard, and Deep tiers with worked examples and takeaways.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scroll-Driven 4-Step Pipeline (Slide 4) -->
+    <section class="band" id="flow">
+      <span class="eyebrow mono rv">How It Works</span>
+      <h2 class="mk">From question to understanding in four AI-driven steps</h2>
+
+      <div class="flow-grid" id="flowGrid">
+        <div class="flow-step">
+          <div class="flow-step__dot mono">01</div>
+          <h3>Ask</h3>
+          <p>Student enters any engineering topic, doubt, or derivation into NeuraLearn Studio.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step__dot mono">02</div>
+          <h3>Agents Analyze</h3>
+          <p>Orchestrator detects intent, domain, and requested depth, then scores MongoDB records.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step__dot mono">03</div>
+          <h3>Agents Fetch &amp; Synthesize</h3>
+          <p>Video, Summary, and Explanation agents execute concurrently in milliseconds.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step__dot mono">04</div>
+          <h3>Deliver &amp; Persist</h3>
+          <p>Unified study package renders immediately while the query trace logs into local MongoDB.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live MongoDB Knowledge Base & Query History Explorer -->
+    <section class="band" id="database">
+      <div class="band__head">
+        <div>
+          <span class="eyebrow mono rv">Live Local MongoDB</span>
+          <h2 class="mk">Interactive Knowledge Base &amp; Query Telemetry</h2>
+          <p class="band__lead rv">Every topic below is fetched live from MongoDB (`neuralearn`). Click any topic to run it through the studio, or add a brand-new topic live during your demo.</p>
+        </div>
+        <button class="btn btn--gold mag" type="button" id="openAddModal">+ Add Topic to MongoDB</button>
+      </div>
+
+      <div class="db-toolbar rv">
+        <div class="filter-pills mono" id="subjectFilters">
+          <button class="filter-pill on" data-subj="all">All Subjects</button>
+        </div>
+        <span class="mono" style="font-size:12px;color:var(--muted)" id="dbCountLabel">Loading MongoDB topics...</span>
+      </div>
+
+      <div class="db-split rv">
+        <div class="topic-grid" id="topicGrid"></div>
+
+        <aside class="history-panel">
+          <div class="history-panel__head">
+            <h3><span style="color:var(--emerald)">&#9679;</span> Live Query History</h3>
+            <button class="icon-btn mono" type="button" id="refreshDbBtn">Refresh</button>
+          </div>
+          <div class="history-list" id="historyList">
+            <div style="font-size:13px;color:var(--muted)">Waiting for MongoDB connection...</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Impact Metrics -->
+    <section class="band" id="impact">
+      <span class="eyebrow mono rv">Expected Impact</span>
+      <h2 class="mk">Built for focused, high-retention student learning</h2>
+
+      <div class="grid g3">
+        <div class="card tilt rv" style="--d:0ms">
+          <span class="metric-big"><b data-count="24">0</b><i>/7</i></span>
+          <h3>Always-On Study Companion</h3>
+          <p>Instant clarity for late-night exam revision without waiting hours for forum or tutor replies.</p>
+        </div>
+        <div class="card tilt rv" style="--d:90ms">
+          <span class="metric-big"><b data-count="4">0</b><i> agents</i></span>
+          <h3>Specialized Collaboration</h3>
+          <p>Dedicated Orchestrator, Video, Summary, and Explanation agents working together on every query.</p>
+        </div>
+        <div class="card tilt rv" style="--d:180ms">
+          <span class="metric-big"><b data-count="3">0</b><i>-in-1</i></span>
+          <h3>Unified Learning Package</h3>
+          <p>Curated videos, exam-ready bullets, and adaptive step-by-step explanations from a single prompt.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA Banner -->
+    <div class="container">
+      <div class="closing-card rv">
+        <span class="eyebrow mono" style="justify-content:center">Live Production Prototype</span>
+        <h2 class="mk">Ready to test any concept in seconds?</h2>
+        <p>Ask an engineering question, switch explanation depth, and inspect real MongoDB persistence in one unified workflow.</p>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+          <a class="btn btn--primary mag" href="#studio">Back to Live Studio &uarr;</a>
+          <a class="btn btn--ghost mag" href="/api/health" target="_blank" rel="noopener">Inspect /api/health JSON</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer__top">
+      <span><strong>NeuraLearn AI</strong> &mdash; Department of Computer Science, GCET, Greater Noida</span>
+      <span class="mono">neuralearn.eldian-network.tech &bull; Local MongoDB + Multi-Agent Express API</span>
+    </div>
+    <div class="footer__tm mono">
+      <span>Developed by <a href="https://t.me/egomaniacme" target="_blank" rel="noopener noreferrer">Sung Jinwoo (t.me/egomaniacme)</a></span>
+      <span class="footer__sep" aria-hidden="true">&bull;</span>
+      <span>Powered by <a href="https://info.eldian-network.tech" target="_blank" rel="noopener noreferrer">Eldian Network&trade; (info.eldian-network.tech)</a></span>
+    </div>
+  </footer>
+
+  <!-- Modal: Add Custom Topic to MongoDB -->
+  <div class="modal-backdrop" id="addModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+      <div class="modal__head">
+        <h3 id="addModalTitle">Add Custom Topic to MongoDB</h3>
+        <button class="icon-btn mono" type="button" id="closeAddModal">ESC</button>
+      </div>
+      <form id="addTopicForm">
+        <div class="field">
+          <label class="mono" for="fTitle">Topic Title *</label>
+          <input id="fTitle" required placeholder="e.g., CAP Theorem in Distributed Systems">
+        </div>
+        <div class="field">
+          <label class="mono" for="fSubject">Subject *</label>
+          <input id="fSubject" required placeholder="e.g., Distributed Systems / DBMS">
+        </div>
+        <div class="field">
+          <label class="mono" for="fKeywords">Keywords (comma-separated)</label>
+          <input id="fKeywords" placeholder="cap theorem, consistency, availability, partition">
+        </div>
+        <div class="field">
+          <label class="mono" for="fBullets">Summary Bullets (one per line) *</label>
+          <textarea id="fBullets" rows="3" required placeholder="A distributed store can guarantee at most two of Consistency, Availability, and Partition Tolerance.&#10;Network partitions are inevitable, so systems choose CP or AP."></textarea>
+        </div>
+        <div class="field">
+          <label class="mono" for="fOverview">Explanation Overview *</label>
+          <textarea id="fOverview" rows="2" required placeholder="CAP theorem frames fundamental trade-offs when nodes lose communication across a network."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+          <button class="btn btn--ghost btn--sm" type="button" id="cancelAddModal">Cancel</button>
+          <button class="btn btn--primary btn--sm" type="submit" id="saveTopicBtn">Save to MongoDB</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
