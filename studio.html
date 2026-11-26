@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06080f">
+  <title>AI Study Studio — NeuraLearn AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="studio">
+  <div class="page-curtain" id="pageCurtain" aria-hidden="true"><div class="page-curtain__pulse"></div></div>
+  <div class="scroll-rail" aria-hidden="true"><div class="scroll-rail__fill" id="scrollFill"></div></div>
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="neuralBg" aria-hidden="true"></canvas>
+
+  <div class="nav-wrap">
+    <header class="nav" id="topNav">
+      <a class="brand" href="/" data-nav>
+        <span class="brand__orb" aria-hidden="true"></span>
+        <span>NeuraLearn AI</span>
+        <span class="brand__sub mono">GCET</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Primary">
+        <a href="/" data-nav>Overview</a>
+        <a href="/studio.html" class="active" data-nav>AI Studio</a>
+        <a href="/architecture.html" data-nav>Agents</a>
+        <a href="/knowledge.html" data-nav>Knowledge Base</a>
+        <a href="/history.html" data-nav>Query Logs</a>
+      </nav>
+
+      <div class="nav__actions">
+        <span class="status-pill mono nav__status-wrap" id="navStatus">
+          <span class="status-pill__dot"></span>
+          <span id="navStatusText">Checking API...</span>
+        </span>
+        <a class="btn btn--ghost btn--sm" href="/knowledge.html" data-nav>Browse Topics</a>
+        <button class="menu-toggle mono" type="button" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </header>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/" data-nav>Overview</a>
+      <a href="/studio.html" class="active" data-nav>AI Studio</a>
+      <a href="/architecture.html" data-nav>Multi-Agent Pipeline</a>
+      <a href="/knowledge.html" data-nav>MongoDB Knowledge Base</a>
+      <a href="/history.html" data-nav>Live Query Logs</a>
+    </div>
+  </div>
+
+  <main class="page-stage">
+    <div class="page-hero">
+      <div>
+        <span class="eyebrow mono">Interactive Multi-Agent Workspace</span>
+        <h1>AI Study Studio</h1>
+        <p>Enter any engineering topic or doubt below. Our Orchestrator dispatches your query across Video, Summary, and Explanation agents backed by local MongoDB.</p>
+      </div>
+      <a class="btn btn--ghost btn--sm" href="/history.html" data-nav>View Query Telemetry &rarr;</a>
+    </div>
+
+    <div class="page-section">
+      <div class="studio-shell" id="studioShell">
+        <div class="studio" id="studio">
+          <div class="studio__composer">
+            <form class="ask-row" id="askForm" autocomplete="off">
+              <span class="ask-row__icon mono" aria-hidden="true">&gt;_</span>
+              <input
+                id="qInput"
+                type="text"
+                list="topicSuggestions"
+                placeholder="Ask any topic (e.g., Explain deadlock, Normalization, Docker, Fourier transform)..."
+                aria-label="Enter a topic or question"
+              >
+              <datalist id="topicSuggestions"></datalist>
+
+              <div class="depth-seg mono" id="depthSeg" role="radiogroup" aria-label="Explanation depth">
+                <div class="depth-seg__thumb" id="depthThumb"></div>
+                <button type="button" data-level="beginner">Basic</button>
+                <button type="button" data-level="intermediate" class="on">Std</button>
+                <button type="button" data-level="advanced">Deep</button>
+              </div>
+
+              <button class="ask-submit" id="qBtn" type="submit">
+                <span>Run Agents</span>
+                <span aria-hidden="true">&#9889;</span>
+              </button>
+            </form>
+
+            <div class="chips-row" id="chips">
+              <span class="chips-label mono">Quick try:</span>
+              <button class="chip" type="button" data-q="Explain deadlock in operating systems">Deadlock (OS)</button>
+              <button class="chip" type="button" data-q="What is normalization in DBMS?">DBMS Normalization</button>
+              <button class="chip" type="button" data-q="Explain gradient descent in machine learning">Gradient Descent</button>
+              <button class="chip" type="button" data-q="Derive Bernoulli's equation">Bernoulli's Equation</button>
+              <button class="chip" type="button" data-q="How does Docker containerization work?">Docker (Live Synth)</button>
+              <button class="chip chip--shuffle mono" type="button" id="shuffleBtn">&#8635; Random Topic</button>
+            </div>
+          </div>
+
+          <div class="studio__status">
+            <div class="prompt-echo mono">
+              <b>query $</b>
+              <span id="typed"></span><i class="caret"></i>
+            </div>
+            <div class="telemetry-strip mono" id="telemetryStrip">
+              <span class="tele-tag">ready for query</span>
+            </div>
+          </div>
+
+          <div class="agent-rail mono" id="agentRail">
+            <div class="agent-node" data-agent="0">
+              <div class="agent-node__top"><span>01 Orchestrator</span><span class="agent-node__ms" data-ms>--</span></div>
+              <div class="agent-node__bar"><i></i></div>
+            </div>
+            <div class="agent-node" data-agent="1">
+              <div class="agent-node__top"><span>02 Video Agent</span><span class="agent-node__ms" data-ms>--</span></div>
+              <div class="agent-node__bar"><i></i></div>
+            </div>
+            <div class="agent-node" data-agent="2">
+              <div class="agent-node__top"><span>03 Summary Agent</span><span class="agent-node__ms" data-ms>--</span></div>
+              <div class="agent-node__bar"><i></i></div>
+            </div>
+            <div class="agent-node" data-agent="3">
+              <div class="agent-node__top"><span>04 Explanation</span><span class="agent-node__ms" data-ms>--</span></div>
+              <div class="agent-node__bar"><i></i></div>
+            </div>
+          </div>
+
+          <!-- Spacious 2-Row Output Layout: Videos + Summary on top, Full-Width Step-by-Step Explanation below -->
+          <div class="output-deck">
+            <div class="output-row-top">
+              <article class="out-card" id="outVideo">
+                <div class="out-card__head">
+                  <span class="out-card__label mono">&#9654; Curated Educational Videos</span>
+                  <span class="mono" style="font-size:12px;color:var(--muted)" id="vidCount">Video Agent</span>
+                </div>
+                <div class="vid-list" id="vList"></div>
+              </article>
+
+              <article class="out-card" id="outSummary">
+                <div class="out-card__head">
+                  <span class="out-card__label out-card__label--gold mono">&#9733; Exam-Ready Summary</span>
+                  <button class="icon-btn mono" type="button" id="copySummaryBtn">Copy Summary</button>
+                </div>
+                <ul class="summary-list" id="sList"></ul>
+                <div class="exam-tip" id="examTip" hidden></div>
+              </article>
+            </div>
+
+            <article class="out-card" id="outExplain">
+              <div class="out-card__head">
+                <span class="out-card__label out-card__label--violet mono">&#9670; Adaptive Step-by-Step Explanation</span>
+                <span class="tele-tag tele-tag--violet mono" id="depthBadge">intermediate</span>
+              </div>
+              <p class="explain-overview" id="eOverview"></p>
+              <ol class="explain-list" id="eList"></ol>
+              <div class="example-box" id="exampleBox" hidden></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer__inner">
+      <div class="footer__top">
+        <span><strong>NeuraLearn AI</strong> &mdash; Dept. of AI &amp; Machine Learning, GCET Greater Noida (Group 22)</span>
+        <nav class="footer__nav" aria-label="Footer">
+          <a href="/" data-nav>Overview</a>
+          <a href="/studio.html" data-nav>AI Studio</a>
+          <a href="/architecture.html" data-nav>Agents</a>
+          <a href="/knowledge.html" data-nav>Knowledge Base</a>
+          <a href="/history.html" data-nav>Query Logs</a>
+        </nav>
+      </div>
+      <div class="footer__tm">
+        <span>Developed by <a href="https://t.me/egomaniacme" target="_blank" rel="noopener noreferrer">Sung Jinwoo</a></span>
+        <span aria-hidden="true">&bull;</span>
+        <span>Powered by <a href="https://info.eldian-network.tech" target="_blank" rel="noopener noreferrer">Eldian Network&trade;</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

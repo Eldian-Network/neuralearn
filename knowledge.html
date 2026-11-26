@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06080f">
+  <title>MongoDB Knowledge Base — NeuraLearn AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="knowledge">
+  <div class="page-curtain" id="pageCurtain" aria-hidden="true"><div class="page-curtain__pulse"></div></div>
+  <div class="scroll-rail" aria-hidden="true"><div class="scroll-rail__fill" id="scrollFill"></div></div>
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="neuralBg" aria-hidden="true"></canvas>
+
+  <div class="nav-wrap">
+    <header class="nav" id="topNav">
+      <a class="brand" href="/" data-nav>
+        <span class="brand__orb" aria-hidden="true"></span>
+        <span>NeuraLearn AI</span>
+        <span class="brand__sub mono">GCET</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Primary">
+        <a href="/" data-nav>Overview</a>
+        <a href="/studio.html" data-nav>AI Studio</a>
+        <a href="/architecture.html" data-nav>Agents</a>
+        <a href="/knowledge.html" class="active" data-nav>Knowledge Base</a>
+        <a href="/history.html" data-nav>Query Logs</a>
+      </nav>
+
+      <div class="nav__actions">
+        <span class="status-pill mono nav__status-wrap" id="navStatus">
+          <span class="status-pill__dot"></span>
+          <span id="navStatusText">Checking API...</span>
+        </span>
+        <a class="btn btn--primary btn--sm mag" href="/studio.html" data-nav>Open Studio &rarr;</a>
+        <button class="menu-toggle mono" type="button" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </header>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/" data-nav>Overview</a>
+      <a href="/studio.html" data-nav>AI Studio</a>
+      <a href="/architecture.html" data-nav>Multi-Agent Pipeline</a>
+      <a href="/knowledge.html" class="active" data-nav>MongoDB Knowledge Base</a>
+      <a href="/history.html" data-nav>Live Query Logs</a>
+    </div>
+  </div>
+
+  <main class="page-stage">
+    <div class="page-hero">
+      <div>
+        <span class="eyebrow mono">Local MongoDB Collection</span>
+        <h1>Knowledge Base</h1>
+        <p>Browse all curated, custom, and dynamically cached topics stored inside local MongoDB. Click any topic to open it directly inside the AI Studio.</p>
+      </div>
+      <button class="btn btn--gold mag" type="button" id="openAddModal">+ Add Topic to MongoDB</button>
+    </div>
+
+    <div class="page-section">
+      <div class="kb-controls">
+        <input class="kb-search" id="kbSearch" type="search" placeholder="Search topics, subjects, or keywords...">
+        <span class="mono" style="font-size:13px;color:var(--muted)" id="dbCountLabel">Loading MongoDB topics...</span>
+      </div>
+
+      <div class="filter-pills mono" id="subjectFilters">
+        <button class="filter-pill on" data-subj="all">All Subjects</button>
+      </div>
+
+      <div class="topic-grid" id="topicGrid"></div>
+    </div>
+  </main>
+
+  <!-- Modal: Add Custom Topic directly into MongoDB -->
+  <div class="modal-backdrop" id="addModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+      <div class="modal__head">
+        <h3 id="addModalTitle">Add Custom Topic to MongoDB</h3>
+        <button class="icon-btn mono" type="button" id="closeAddModal">ESC</button>
+      </div>
+      <form id="addTopicForm">
+        <div class="field">
+          <label class="mono" for="fTitle">Topic Title *</label>
+          <input id="fTitle" required placeholder="e.g., CAP Theorem in Distributed Systems">
+        </div>
+        <div class="field">
+          <label class="mono" for="fSubject">Subject *</label>
+          <input id="fSubject" required placeholder="e.g., Distributed Systems / DBMS">
+        </div>
+        <div class="field">
+          <label class="mono" for="fKeywords">Keywords (comma-separated)</label>
+          <input id="fKeywords" placeholder="cap theorem, consistency, availability, partition">
+        </div>
+        <div class="field">
+          <label class="mono" for="fBullets">Summary Bullets (one per line) *</label>
+          <textarea id="fBullets" rows="3" required placeholder="A distributed store can guarantee at most two of Consistency, Availability, and Partition Tolerance.&#10;Network partitions are inevitable, so systems choose CP or AP."></textarea>
+        </div>
+        <div class="field">
+          <label class="mono" for="fOverview">Explanation Overview *</label>
+          <textarea id="fOverview" rows="2" required placeholder="CAP theorem frames fundamental trade-offs when nodes lose communication across a network."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px">
+          <button class="btn btn--ghost btn--sm" type="button" id="cancelAddModal">Cancel</button>
+          <button class="btn btn--primary btn--sm" type="submit" id="saveTopicBtn">Save to MongoDB</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer__inner">
+      <div class="footer__top">
+        <span><strong>NeuraLearn AI</strong> &mdash; Dept. of AI &amp; Machine Learning, GCET Greater Noida (Group 22)</span>
+        <nav class="footer__nav" aria-label="Footer">
+          <a href="/" data-nav>Overview</a>
+          <a href="/studio.html" data-nav>AI Studio</a>
+          <a href="/architecture.html" data-nav>Agents</a>
+          <a href="/knowledge.html" data-nav>Knowledge Base</a>
+          <a href="/history.html" data-nav>Query Logs</a>
+        </nav>
+      </div>
+      <div class="footer__tm">
+        <span>Developed by <a href="https://t.me/egomaniacme" target="_blank" rel="noopener noreferrer">Sung Jinwoo</a></span>
+        <span aria-hidden="true">&bull;</span>
+        <span>Powered by <a href="https://info.eldian-network.tech" target="_blank" rel="noopener noreferrer">Eldian Network&trade;</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

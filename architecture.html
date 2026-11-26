@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06080f">
+  <title>Multi-Agent Architecture — NeuraLearn AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="architecture">
+  <div class="page-curtain" id="pageCurtain" aria-hidden="true"><div class="page-curtain__pulse"></div></div>
+  <div class="scroll-rail" aria-hidden="true"><div class="scroll-rail__fill" id="scrollFill"></div></div>
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="neuralBg" aria-hidden="true"></canvas>
+
+  <div class="nav-wrap">
+    <header class="nav" id="topNav">
+      <a class="brand" href="/" data-nav>
+        <span class="brand__orb" aria-hidden="true"></span>
+        <span>NeuraLearn AI</span>
+        <span class="brand__sub mono">GCET</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Primary">
+        <a href="/" data-nav>Overview</a>
+        <a href="/studio.html" data-nav>AI Studio</a>
+        <a href="/architecture.html" class="active" data-nav>Agents</a>
+        <a href="/knowledge.html" data-nav>Knowledge Base</a>
+        <a href="/history.html" data-nav>Query Logs</a>
+      </nav>
+
+      <div class="nav__actions">
+        <span class="status-pill mono nav__status-wrap" id="navStatus">
+          <span class="status-pill__dot"></span>
+          <span id="navStatusText">Checking API...</span>
+        </span>
+        <a class="btn btn--primary btn--sm mag" href="/studio.html" data-nav>Open Studio &rarr;</a>
+        <button class="menu-toggle mono" type="button" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+      </div>
+    </header>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/" data-nav>Overview</a>
+      <a href="/studio.html" data-nav>AI Studio</a>
+      <a href="/architecture.html" class="active" data-nav>Multi-Agent Pipeline</a>
+      <a href="/knowledge.html" data-nav>MongoDB Knowledge Base</a>
+      <a href="/history.html" data-nav>Live Query Logs</a>
+    </div>
+  </div>
+
+  <main class="page-stage">
+    <div class="page-hero">
+      <div>
+        <span class="eyebrow mono">System Architecture</span>
+        <h1>Multi-Agent Pipeline</h1>
+        <p>Instead of one generic model doing everything, NeuraLearn AI coordinates four specialized agents concurrently over a locally hosted MongoDB knowledge base.</p>
+      </div>
+      <a class="btn btn--primary mag" href="/studio.html" data-nav>Test Pipeline Live &rarr;</a>
+    </div>
+
+    <div class="page-section">
+      <!-- Live Animated SVG Circuit -->
+      <div class="arch-stage rv">
+        <svg class="arch-svg" viewBox="0 0 980 280" role="img" aria-label="Student Query flows to Orchestrator Agent, fans out to Video Agent, Summary Agent, and Explanation Agent, then converges into Unified Learning Response">
+          <defs>
+            <filter id="glow"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <path id="pIn" class="arch-edge" d="M 150 140 L 245 140"/>
+          <path id="pTop" class="arch-edge" d="M 415 140 C 460 140, 460 55, 515 55"/>
+          <path id="pMid" class="arch-edge" d="M 415 140 L 515 140"/>
+          <path id="pBot" class="arch-edge" d="M 415 140 C 460 140, 460 225, 515 225"/>
+          <path id="pOutTop" class="arch-edge" d="M 705 55 C 755 55, 755 140, 805 140"/>
+          <path id="pOutMid" class="arch-edge" d="M 705 140 L 805 140"/>
+          <path id="pOutBot" class="arch-edge" d="M 705 225 C 755 225, 755 140, 805 140"/>
+
+          <circle r="4.5" fill="#38e8ff" filter="url(#glow)"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#pIn"/></animateMotion></circle>
+          <circle r="4" fill="#38e8ff" filter="url(#glow)"><animateMotion dur="2.4s" begin="0.4s" repeatCount="indefinite"><mpath href="#pTop"/></animateMotion></circle>
+          <circle r="4" fill="#ffd84d" filter="url(#glow)"><animateMotion dur="2.1s" begin="0.5s" repeatCount="indefinite"><mpath href="#pMid"/></animateMotion></circle>
+          <circle r="4" fill="#a78bfa" filter="url(#glow)"><animateMotion dur="2.5s" begin="0.6s" repeatCount="indefinite"><mpath href="#pBot"/></animateMotion></circle>
+          <circle r="4" fill="#38e8ff" filter="url(#glow)"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite"><mpath href="#pOutTop"/></animateMotion></circle>
+          <circle r="4" fill="#ffd84d" filter="url(#glow)"><animateMotion dur="2.1s" begin="1.3s" repeatCount="indefinite"><mpath href="#pOutMid"/></animateMotion></circle>
+          <circle r="4" fill="#a78bfa" filter="url(#glow)"><animateMotion dur="2.5s" begin="1.4s" repeatCount="indefinite"><mpath href="#pOutBot"/></animateMotion></circle>
+
+          <g class="arch-box" data-arch="query">
+            <rect x="20" y="102" width="130" height="76" rx="16"/>
+            <text x="85" y="136">Student Query</text>
+            <text class="sub" x="85" y="156">POST /api/topics</text>
+          </g>
+          <g class="arch-box orch" data-arch="0">
+            <rect x="245" y="96" width="170" height="88" rx="18"/>
+            <text x="330" y="134">Orchestrator</text>
+            <text class="sub" x="330" y="156">Intent &bull; MongoDB Match</text>
+          </g>
+          <g class="arch-box" data-arch="1">
+            <rect x="515" y="22" width="190" height="66" rx="14"/>
+            <text x="610" y="52">Video Agent</text>
+            <text class="sub" x="610" y="70">Curated Video Discovery</text>
+          </g>
+          <g class="arch-box" data-arch="2">
+            <rect x="515" y="107" width="190" height="66" rx="14"/>
+            <text x="610" y="137">Summary Agent</text>
+            <text class="sub" x="610" y="155">Exam-Ready Bullets</text>
+          </g>
+          <g class="arch-box" data-arch="3">
+            <rect x="515" y="192" width="190" height="66" rx="14"/>
+            <text x="610" y="222">Explanation Agent</text>
+            <text class="sub" x="610" y="240">Adaptive Step-by-Step</text>
+          </g>
+          <g class="arch-box" data-arch="out">
+            <rect x="805" y="96" width="158" height="88" rx="18"/>
+            <text x="884" y="134">Unified Output</text>
+            <text class="sub" x="884" y="156">Logged in MongoDB</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 4 Detailed Agent Cards (Hover links to SVG) -->
+      <div class="grid g2" style="margin-top:36px">
+        <div class="card tilt agent-card rv" data-link-arch="0">
+          <div class="card__icon card__icon--violet mono">01</div>
+          <h3>Orchestrator Agent</h3>
+          <p>Cleans and tokenizes incoming student queries, classifies intent (explain, derive, compare, define), identifies the engineering subject, and scores MongoDB topic documents with whole-word boundary matching.</p>
+        </div>
+        <div class="card tilt agent-card rv" data-link-arch="1" style="--d:80ms">
+          <div class="card__icon mono">02</div>
+          <h3>Video Agent</h3>
+          <p>Retrieves curated, topic-matched educational lectures from MongoDB or dynamically synthesizes structured YouTube discovery links for any brand-new unseen topic.</p>
+        </div>
+        <div class="card tilt agent-card rv" data-link-arch="2" style="--d:160ms">
+          <div class="card__icon card__icon--gold mono">03</div>
+          <h3>Summary Agent</h3>
+          <p>Distills long academic material into three high-retention revision bullet points accompanied by a focused exam tip for rapid last-minute study.</p>
+        </div>
+        <div class="card tilt agent-card rv" data-link-arch="3" style="--d:240ms">
+          <div class="card__icon card__icon--emerald mono">04</div>
+          <h3>Explanation Agent</h3>
+          <p>Adapts step-by-step conceptual explanations across Basic, Standard, and Deep tiers—complete with a concrete worked example and key takeaways.</p>
+        </div>
+      </div>
+
+      <!-- 4-Step Execution Flow -->
+      <div style="margin-top:88px">
+        <span class="eyebrow mono rv">Execution Lifecycle</span>
+        <h2 style="font-size:clamp(30px,4vw,46px);letter-spacing:-0.03em" class="rv">From question to understanding in four steps</h2>
+        <div class="grid g4">
+          <div class="card rv"><div class="card__icon mono">01</div><h3>Ask</h3><p>Student submits any topic or doubt via the Studio.</p></div>
+          <div class="card rv" style="--d:80ms"><div class="card__icon card__icon--violet mono">02</div><h3>Analyze</h3><p>Orchestrator detects intent, domain, and difficulty.</p></div>
+          <div class="card rv" style="--d:160ms"><div class="card__icon card__icon--gold mono">03</div><h3>Synthesize</h3><p>Video, Summary, and Tutor agents run in parallel.</p></div>
+          <div class="card rv" style="--d:240ms"><div class="card__icon card__icon--emerald mono">04</div><h3>Persist</h3><p>Unified package renders &amp; logs into local MongoDB.</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer__inner">
+      <div class="footer__top">
+        <span><strong>NeuraLearn AI</strong> &mdash; Dept. of AI &amp; Machine Learning, GCET Greater Noida (Group 22)</span>
+        <nav class="footer__nav" aria-label="Footer">
+          <a href="/" data-nav>Overview</a>
+          <a href="/studio.html" data-nav>AI Studio</a>
+          <a href="/architecture.html" data-nav>Agents</a>
+          <a href="/knowledge.html" data-nav>Knowledge Base</a>
+          <a href="/history.html" data-nav>Query Logs</a>
+        </nav>
+      </div>
+      <div class="footer__tm">
+        <span>Developed by <a href="https://t.me/egomaniacme" target="_blank" rel="noopener noreferrer">Sung Jinwoo</a></span>
+        <span aria-hidden="true">&bull;</span>
+        <span>Powered by <a href="https://info.eldian-network.tech" target="_blank" rel="noopener noreferrer">Eldian Network&trade;</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

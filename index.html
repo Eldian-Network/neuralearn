@@ -3,474 +3,185 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#05060b">
-  <title>NeuraLearn AI — Multi-Agent Adaptive Study Platform | GCET</title>
-  <meta name="description" content="NeuraLearn AI deploys specialized Orchestrator, Video, Summary, and Explanation agents backed by MongoDB to transform any student query into a unified learning package.">
+  <meta name="theme-color" content="#06080f">
+  <title>NeuraLearn AI — Multi-Agent Adaptive Study Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
-  <!-- Scroll Progress Rail & Ambient Neural Canvas -->
+<body data-page="home">
+  <div class="page-curtain" id="pageCurtain" aria-hidden="true"><div class="page-curtain__pulse"></div></div>
   <div class="scroll-rail" aria-hidden="true"><div class="scroll-rail__fill" id="scrollFill"></div></div>
   <div class="aurora" aria-hidden="true"></div>
   <canvas id="neuralBg" aria-hidden="true"></canvas>
 
-  <!-- Floating Glassmorphic Navigation -->
+  <!-- Navigation -->
   <div class="nav-wrap">
     <header class="nav" id="topNav">
-      <a class="brand" href="#top">
+      <a class="brand" href="/" data-nav>
         <span class="brand__orb" aria-hidden="true"></span>
         <span>NeuraLearn AI</span>
         <span class="brand__sub mono">GCET</span>
       </a>
 
       <nav class="nav__links" aria-label="Primary">
-        <a href="#studio">Live Studio</a>
-        <a href="#architecture">Agents</a>
-        <a href="#flow">How It Works</a>
-        <a href="#database">MongoDB</a>
-        <a href="#impact">Impact</a>
+        <a href="/" class="active" data-nav>Overview</a>
+        <a href="/studio.html" data-nav>AI Studio</a>
+        <a href="/architecture.html" data-nav>Agents</a>
+        <a href="/knowledge.html" data-nav>Knowledge Base</a>
+        <a href="/history.html" data-nav>Query Logs</a>
       </nav>
 
       <div class="nav__actions">
-        <span class="status-pill mono" id="navStatus">
+        <span class="status-pill mono nav__status-wrap" id="navStatus">
           <span class="status-pill__dot"></span>
           <span id="navStatusText">Checking API...</span>
         </span>
-        <a class="btn btn--primary btn--sm mag" href="#studio">Launch Studio</a>
+        <a class="btn btn--primary btn--sm mag" href="/studio.html" data-nav>Open Studio &rarr;</a>
+        <button class="menu-toggle mono" type="button" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
       </div>
     </header>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/" class="active" data-nav>Overview</a>
+      <a href="/studio.html" data-nav>AI Studio</a>
+      <a href="/architecture.html" data-nav>Multi-Agent Pipeline</a>
+      <a href="/knowledge.html" data-nav>MongoDB Knowledge Base</a>
+      <a href="/history.html" data-nav>Live Query Logs</a>
+    </div>
   </div>
 
-  <main id="top">
-    <!-- Hero + Flagship Interactive AI Studio -->
+  <main class="page-stage">
+    <!-- Airy, Uncluttered Hero -->
     <section class="hero">
       <div class="hero__eyebrow rv">
         <span class="dot"></span>
-        <span class="mono">B.Tech Final Year Project &bull; GCET, Greater Noida &bull; neuralearn.eldian-network.tech</span>
+        <span class="mono">Dept. of AI &amp; Machine Learning &bull; GCET Greater Noida &bull; Group 22</span>
       </div>
 
-      <h1 class="mk">Learn Smarter with <span class="gradient-text">Intelligent AI Agents</span></h1>
+      <h1 class="rv" style="--d:80ms">Learn Smarter with <span class="gradient-text">Intelligent AI Agents</span></h1>
 
       <p class="hero__lead rv" style="--d:160ms">
-        Type any engineering topic or exam doubt. Our multi-agent pipeline orchestrates curated educational videos, concise exam-ready summaries, and adaptive step-by-step explanations—backed in real time by MongoDB.
+        One student question in. Curated educational videos, concise exam-ready summaries, and adaptive step-by-step explanations out—orchestrated in milliseconds and backed by local MongoDB.
       </p>
 
-      <div class="hero__cta rv" style="--d:260ms">
-        <a class="btn btn--primary mag" href="#studio">
-          <span>Try Live Multi-Agent Studio</span>
-          <span aria-hidden="true">&rarr;</span>
-        </a>
-        <a class="btn btn--ghost mag" href="#database">Explore MongoDB Knowledge Base</a>
-        <span class="kbd-hint mono">Quick focus <kbd>/</kbd></span>
-      </div>
-
-      <!-- Flagship Interactive Studio -->
-      <div class="studio-shell rv" id="studioShell" style="--d:340ms">
-        <div class="studio" id="studio">
-          <div class="studio__bar mono">
-            <div class="studio__lights">
-              <i></i><i></i><i></i>
-              <span class="studio__title">neuralearn-orchestrator &mdash; live multi-agent session</span>
-            </div>
-            <div class="studio__bar-right">
-              <span class="status-pill mono" id="apiBadge">
-                <span class="status-pill__dot"></span>
-                <span id="apiBadgeText">connecting...</span>
-              </span>
-            </div>
-          </div>
-
-          <!-- Interactive Command Input -->
-          <div class="studio__composer">
-            <form class="ask-row" id="askForm" autocomplete="off">
-              <span class="ask-row__icon mono" aria-hidden="true">&gt;_</span>
-              <input
-                id="qInput"
-                type="text"
-                list="topicSuggestions"
-                placeholder="Ask any topic (e.g., Explain deadlock, Normalization, Docker, Fourier transform)..."
-                aria-label="Enter a topic or question"
-              >
-              <datalist id="topicSuggestions"></datalist>
-
-              <div class="depth-seg mono" id="depthSeg" role="radiogroup" aria-label="Explanation depth">
-                <div class="depth-seg__thumb" id="depthThumb"></div>
-                <button type="button" data-level="beginner">Basic</button>
-                <button type="button" data-level="intermediate" class="on">Std</button>
-                <button type="button" data-level="advanced">Deep</button>
-              </div>
-
-              <button class="ask-submit" id="qBtn" type="submit">
-                <span>Run Agents</span>
-                <span aria-hidden="true">&#9889;</span>
-              </button>
-            </form>
-
-            <div class="chips-row" id="chips">
-              <span class="chips-label mono">Try:</span>
-              <button class="chip" type="button" data-q="Explain deadlock in operating systems">Deadlock (OS)</button>
-              <button class="chip" type="button" data-q="What is normalization in DBMS?">DBMS Normalization</button>
-              <button class="chip" type="button" data-q="Explain gradient descent in machine learning">Gradient Descent</button>
-              <button class="chip" type="button" data-q="Derive Bernoulli's equation">Bernoulli's Eq</button>
-              <button class="chip" type="button" data-q="How does Docker containerization work?">Docker (Live Synth)</button>
-              <button class="chip chip--shuffle mono" type="button" id="shuffleBtn">&#8635; Surprise Me</button>
-            </div>
-          </div>
-
-          <!-- Echo & Live Telemetry -->
-          <div class="studio__status">
-            <div class="prompt-echo mono">
-              <b>query $</b>
-              <span id="typed"></span><i class="caret" id="caret"></i>
-            </div>
-            <div class="telemetry-strip mono" id="telemetryStrip">
-              <span class="tele-tag">idle showcase</span>
-            </div>
-          </div>
-
-          <!-- 4-Agent Execution Rail -->
-          <div class="agent-rail mono" id="agentRail">
-            <div class="agent-node" data-agent="0">
-              <div class="agent-node__top"><span>01 Orchestrator</span><span class="agent-node__ms" data-ms>--</span></div>
-              <div class="agent-node__bar"><i></i></div>
-            </div>
-            <div class="agent-node" data-agent="1">
-              <div class="agent-node__top"><span>02 Video Agent</span><span class="agent-node__ms" data-ms>--</span></div>
-              <div class="agent-node__bar"><i></i></div>
-            </div>
-            <div class="agent-node" data-agent="2">
-              <div class="agent-node__top"><span>03 Summary Agent</span><span class="agent-node__ms" data-ms>--</span></div>
-              <div class="agent-node__bar"><i></i></div>
-            </div>
-            <div class="agent-node" data-agent="3">
-              <div class="agent-node__top"><span>04 Explanation</span><span class="agent-node__ms" data-ms>--</span></div>
-              <div class="agent-node__bar"><i></i></div>
-            </div>
-          </div>
-
-          <!-- Unified 3-Column Learning Output -->
-          <div class="output-grid" id="outputGrid">
-            <article class="out-card" id="outVideo">
-              <div class="out-card__head">
-                <span class="out-card__label mono">&#9654; Curated Videos</span>
-                <span class="mono" style="font-size:11px;color:var(--muted)" id="vidCount">Video Agent</span>
-              </div>
-              <div class="vid-list" id="vList"></div>
-            </article>
-
-            <article class="out-card" id="outSummary">
-              <div class="out-card__head">
-                <span class="out-card__label out-card__label--gold mono">&#9733; Concise Summary</span>
-                <button class="icon-btn mono" type="button" id="copySummaryBtn">Copy</button>
-              </div>
-              <ul class="summary-list" id="sList"></ul>
-              <div class="exam-tip" id="examTip" hidden></div>
-            </article>
-
-            <article class="out-card" id="outExplain">
-              <div class="out-card__head">
-                <span class="out-card__label out-card__label--violet mono">&#9670; Adaptive Explanation</span>
-                <span class="mono" style="font-size:11px;color:var(--muted)" id="depthBadge">intermediate</span>
-              </div>
-              <ol class="explain-list" id="eList"></ol>
-              <div class="example-box" id="exampleBox" hidden></div>
-            </article>
-          </div>
-        </div>
+      <div class="hero__cta rv" style="--d:240ms">
+        <a class="btn btn--primary mag" href="/studio.html" data-nav>Launch AI Study Studio &rarr;</a>
+        <a class="btn btn--ghost mag" href="/knowledge.html" data-nav>Browse Knowledge Base</a>
+        <a class="btn btn--ghost mag" href="/architecture.html" data-nav>Inspect Agents</a>
       </div>
     </section>
 
-    <!-- Subject Marquee (Clickable!) -->
-    <div class="marquee" aria-label="Supported engineering subjects">
+    <!-- Subject Quick-Jump Marquee -->
+    <div class="marquee" aria-label="Jump to a subject in AI Studio">
       <div class="marquee__track" id="marqueeTrack">
-        <button class="marquee__item" data-q="Explain deadlock in operating systems">Operating Systems</button>
-        <button class="marquee__item" data-q="What is normalization in DBMS?">DBMS</button>
-        <button class="marquee__item" data-q="Explain dynamic programming memoization and tabulation">Data Structures &amp; Algorithms</button>
-        <button class="marquee__item" data-q="Explain OSI model and TCP/IP layers">Computer Networks</button>
-        <button class="marquee__item" data-q="Explain neural networks and backpropagation">Machine Learning</button>
-        <button class="marquee__item" data-q="Explain laws of thermodynamics">Thermodynamics</button>
-        <button class="marquee__item" data-q="Explain Fourier transform in signals and systems">Signals &amp; Systems</button>
-        <button class="marquee__item" data-q="Explain eigenvalues and eigenvectors">Engineering Mathematics</button>
+        <a class="marquee__item" href="/studio.html?q=Explain+deadlock+in+operating+systems" data-nav>Operating Systems</a>
+        <a class="marquee__item" href="/studio.html?q=What+is+normalization+in+DBMS%3F" data-nav>DBMS</a>
+        <a class="marquee__item" href="/studio.html?q=Explain+dynamic+programming" data-nav>Data Structures &amp; Algorithms</a>
+        <a class="marquee__item" href="/studio.html?q=Explain+OSI+model+and+TCP+IP" data-nav>Computer Networks</a>
+        <a class="marquee__item" href="/studio.html?q=Explain+neural+networks+and+backpropagation" data-nav>Machine Learning</a>
+        <a class="marquee__item" href="/studio.html?q=Explain+laws+of+thermodynamics" data-nav>Thermodynamics</a>
+        <a class="marquee__item" href="/studio.html?q=Explain+Fourier+transform" data-nav>Signals &amp; Systems</a>
+        <a class="marquee__item" href="/studio.html?q=Explain+eigenvalues+and+eigenvectors" data-nav>Engineering Mathematics</a>
       </div>
     </div>
 
-    <!-- Problem Statement -->
-    <section class="band" id="problem">
-      <span class="eyebrow mono rv">The Problem</span>
-      <h2 class="mk">Studying today is scattered across too many sources</h2>
-      <p class="band__lead rv">Students juggle ten tabs just to understand a single exam concept. NeuraLearn collapses search, curation, summarization, and tutoring into one instant request.</p>
+    <!-- Dedicated Workspaces Directory -->
+    <section class="band">
+      <span class="eyebrow mono rv">Platform Workspaces</span>
+      <h2 class="rv">Every workflow has its own clean, spacious room</h2>
+      <p class="band__lead rv">Explore each component of NeuraLearn AI without visual clutter—from asking live questions to auditing MongoDB records and agent timings.</p>
 
-      <div class="grid g3">
-        <div class="card tilt rv" style="--d:0ms">
+      <div class="grid g2">
+        <a class="card tilt rv" href="/studio.html" data-nav style="--d:0ms">
           <div class="card__icon mono">01</div>
-          <h3>Endless Searching</h3>
-          <p>Students waste hours hunting through ad-heavy tutorials and inconsistent blogs instead of actually studying.</p>
-        </div>
-        <div class="card tilt rv" style="--d:90ms">
+          <h3>AI Study Studio</h3>
+          <p>Ask any engineering topic or unseen question, switch between Basic, Standard, and Deep explanations, and receive curated videos, concise bullets, and worked steps in real time.</p>
+          <span class="card__link">Open AI Studio &rarr;</span>
+        </a>
+
+        <a class="card tilt rv" href="/architecture.html" data-nav style="--d:80ms">
           <div class="card__icon card__icon--violet mono">02</div>
-          <h3>Information Overload</h3>
-          <p>Hour-long lectures and dense textbooks bury the core mental model needed for exams and labs.</p>
-        </div>
-        <div class="card tilt rv" style="--d:180ms">
-          <div class="card__icon card__icon--gold mono">03</div>
-          <h3>No Instant Clarity</h3>
-          <p>Doubts strike at 2 AM before exams, when mentors, TAs, and forum replies aren't available on demand.</p>
-        </div>
-      </div>
-    </section>
+          <h3>Multi-Agent Architecture</h3>
+          <p>Explore the interactive SVG orchestration circuit showing how the Orchestrator dispatches work concurrently to the Video, Summary, and Explanation agents.</p>
+          <span class="card__link">Explore Architecture &rarr;</span>
+        </a>
 
-    <!-- System Architecture (Live Interactive Multi-Agent Circuit from Slide 6) -->
-    <section class="band" id="architecture">
-      <span class="eyebrow mono rv">System Architecture</span>
-      <h2 class="mk">A multi-agent pipeline behind every answer</h2>
-      <p class="band__lead rv">Hover any agent card or run a live query above to watch signals propagate through the Orchestrator into three parallel specialist agents and MongoDB.</p>
+        <a class="card tilt rv" href="/knowledge.html" data-nav style="--d:160ms">
+          <div class="card__icon card__icon--emerald mono">03</div>
+          <h3>MongoDB Knowledge Base</h3>
+          <p>Filter, search, and browse all curated and dynamically cached topics stored in local MongoDB—and add brand-new custom syllabus topics live during demos.</p>
+          <span class="card__link">Browse Knowledge Base &rarr;</span>
+        </a>
 
-      <div class="arch-stage rv">
-        <svg class="arch-svg" viewBox="0 0 980 280" role="img" aria-label="Student Query flows to Orchestrator Agent, fans out to Video Agent, Summary Agent, and Explanation Agent, then converges into Unified Learning Response">
-          <defs>
-            <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#38e8ff"/>
-              <stop offset="50%" stop-color="#8b5cf6"/>
-              <stop offset="100%" stop-color="#ffd84d"/>
-            </linearGradient>
-            <filter id="glow"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          </defs>
-
-          <!-- Paths -->
-          <path id="pIn" class="arch-edge hot" d="M 150 140 L 245 140"/>
-          <path id="pTop" class="arch-edge hot" d="M 415 140 C 460 140, 460 55, 515 55"/>
-          <path id="pMid" class="arch-edge hot" d="M 415 140 L 515 140"/>
-          <path id="pBot" class="arch-edge hot" d="M 415 140 C 460 140, 460 225, 515 225"/>
-          <path id="pOutTop" class="arch-edge hot" d="M 705 55 C 755 55, 755 140, 805 140"/>
-          <path id="pOutMid" class="arch-edge hot" d="M 705 140 L 805 140"/>
-          <path id="pOutBot" class="arch-edge hot" d="M 705 225 C 755 225, 755 140, 805 140"/>
-
-          <!-- Animated Signal Particles -->
-          <circle r="4.5" fill="#38e8ff" filter="url(#glow)"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#pIn"/></animateMotion></circle>
-          <circle r="4" fill="#38e8ff" filter="url(#glow)"><animateMotion dur="2.4s" begin="0.4s" repeatCount="indefinite"><mpath href="#pTop"/></animateMotion></circle>
-          <circle r="4" fill="#ffd84d" filter="url(#glow)"><animateMotion dur="2.1s" begin="0.5s" repeatCount="indefinite"><mpath href="#pMid"/></animateMotion></circle>
-          <circle r="4" fill="#a78bfa" filter="url(#glow)"><animateMotion dur="2.5s" begin="0.6s" repeatCount="indefinite"><mpath href="#pBot"/></animateMotion></circle>
-          <circle r="4" fill="#38e8ff" filter="url(#glow)"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite"><mpath href="#pOutTop"/></animateMotion></circle>
-          <circle r="4" fill="#ffd84d" filter="url(#glow)"><animateMotion dur="2.1s" begin="1.3s" repeatCount="indefinite"><mpath href="#pOutMid"/></animateMotion></circle>
-          <circle r="4" fill="#a78bfa" filter="url(#glow)"><animateMotion dur="2.5s" begin="1.4s" repeatCount="indefinite"><mpath href="#pOutBot"/></animateMotion></circle>
-
-          <!-- Nodes -->
-          <g class="arch-box" data-arch="query">
-            <rect x="20" y="102" width="130" height="76" rx="16"/>
-            <text x="85" y="136">Student Query</text>
-            <text class="sub" x="85" y="156">POST /api/topics</text>
-          </g>
-
-          <g class="arch-box orch" data-arch="0">
-            <rect x="245" y="96" width="170" height="88" rx="18"/>
-            <text x="330" y="134">Orchestrator</text>
-            <text class="sub" x="330" y="156">Intent &bull; MongoDB Match</text>
-          </g>
-
-          <g class="arch-box" data-arch="1">
-            <rect x="515" y="22" width="190" height="66" rx="14"/>
-            <text x="610" y="52">Video Agent</text>
-            <text class="sub" x="610" y="70">Curated Video Discovery</text>
-          </g>
-
-          <g class="arch-box" data-arch="2">
-            <rect x="515" y="107" width="190" height="66" rx="14"/>
-            <text x="610" y="137">Summary Agent</text>
-            <text class="sub" x="610" y="155">Exam-Ready Bullets</text>
-          </g>
-
-          <g class="arch-box" data-arch="3">
-            <rect x="515" y="192" width="190" height="66" rx="14"/>
-            <text x="610" y="222">Explanation Agent</text>
-            <text class="sub" x="610" y="240">Adaptive Step-by-Step</text>
-          </g>
-
-          <g class="arch-box" data-arch="out">
-            <rect x="805" y="96" width="158" height="88" rx="18"/>
-            <text x="884" y="134">Unified Output</text>
-            <text class="sub" x="884" y="156">Logged in MongoDB</text>
-          </g>
-        </svg>
-      </div>
-
-      <div class="grid g4">
-        <div class="card tilt agent-card rv" data-link-arch="0" style="--d:0ms">
-          <div class="card__icon card__icon--violet mono">OR</div>
-          <h3>Orchestrator Agent</h3>
-          <p>Classifies intent, subject, and difficulty, querying local MongoDB and routing work in parallel.</p>
-        </div>
-        <div class="card tilt agent-card rv" data-link-arch="1" style="--d:80ms">
-          <div class="card__icon mono">VA</div>
-          <h3>Video Agent</h3>
-          <p>Surfaces trusted, topic-matched lectures and dynamically builds discovery links for new concepts.</p>
-        </div>
-        <div class="card tilt agent-card rv" data-link-arch="2" style="--d:160ms">
-          <div class="card__icon card__icon--gold mono">SA</div>
-          <h3>Summary Agent</h3>
-          <p>Condenses dense academic material into crisp, high-retention bullet points and exam tips.</p>
-        </div>
-        <div class="card tilt agent-card rv" data-link-arch="3" style="--d:240ms">
-          <div class="card__icon card__icon--violet mono">EA</div>
-          <h3>Explanation Agent</h3>
-          <p>Adapts depth across Basic, Standard, and Deep tiers with worked examples and takeaways.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Scroll-Driven 4-Step Pipeline (Slide 4) -->
-    <section class="band" id="flow">
-      <span class="eyebrow mono rv">How It Works</span>
-      <h2 class="mk">From question to understanding in four AI-driven steps</h2>
-
-      <div class="flow-grid" id="flowGrid">
-        <div class="flow-step">
-          <div class="flow-step__dot mono">01</div>
-          <h3>Ask</h3>
-          <p>Student enters any engineering topic, doubt, or derivation into NeuraLearn Studio.</p>
-        </div>
-        <div class="flow-step">
-          <div class="flow-step__dot mono">02</div>
-          <h3>Agents Analyze</h3>
-          <p>Orchestrator detects intent, domain, and requested depth, then scores MongoDB records.</p>
-        </div>
-        <div class="flow-step">
-          <div class="flow-step__dot mono">03</div>
-          <h3>Agents Fetch &amp; Synthesize</h3>
-          <p>Video, Summary, and Explanation agents execute concurrently in milliseconds.</p>
-        </div>
-        <div class="flow-step">
-          <div class="flow-step__dot mono">04</div>
-          <h3>Deliver &amp; Persist</h3>
-          <p>Unified study package renders immediately while the query trace logs into local MongoDB.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live MongoDB Knowledge Base & Query History Explorer -->
-    <section class="band" id="database">
-      <div class="band__head">
-        <div>
-          <span class="eyebrow mono rv">Live Local MongoDB</span>
-          <h2 class="mk">Interactive Knowledge Base &amp; Query Telemetry</h2>
-          <p class="band__lead rv">Every topic below is fetched live from MongoDB (`neuralearn`). Click any topic to run it through the studio, or add a brand-new topic live during your demo.</p>
-        </div>
-        <button class="btn btn--gold mag" type="button" id="openAddModal">+ Add Topic to MongoDB</button>
-      </div>
-
-      <div class="db-toolbar rv">
-        <div class="filter-pills mono" id="subjectFilters">
-          <button class="filter-pill on" data-subj="all">All Subjects</button>
-        </div>
-        <span class="mono" style="font-size:12px;color:var(--muted)" id="dbCountLabel">Loading MongoDB topics...</span>
-      </div>
-
-      <div class="db-split rv">
-        <div class="topic-grid" id="topicGrid"></div>
-
-        <aside class="history-panel">
-          <div class="history-panel__head">
-            <h3><span style="color:var(--emerald)">&#9679;</span> Live Query History</h3>
-            <button class="icon-btn mono" type="button" id="refreshDbBtn">Refresh</button>
-          </div>
-          <div class="history-list" id="historyList">
-            <div style="font-size:13px;color:var(--muted)">Waiting for MongoDB connection...</div>
-          </div>
-        </aside>
+        <a class="card tilt rv" href="/history.html" data-nav style="--d:240ms">
+          <div class="card__icon card__icon--gold mono">04</div>
+          <h3>Live Query Telemetry</h3>
+          <p>Inspect real-time MongoDB query logs, per-agent millisecond timings, match confidence scores, and replay any past query directly inside the Studio.</p>
+          <span class="card__link">View Query Logs &rarr;</span>
+        </a>
       </div>
     </section>
 
     <!-- Impact Metrics -->
-    <section class="band" id="impact">
-      <span class="eyebrow mono rv">Expected Impact</span>
-      <h2 class="mk">Built for focused, high-retention student learning</h2>
+    <section class="band">
+      <span class="eyebrow mono rv">Measured Impact</span>
+      <h2 class="rv">Built for focused, high-retention learning</h2>
 
       <div class="grid g3">
         <div class="card tilt rv" style="--d:0ms">
           <span class="metric-big"><b data-count="24">0</b><i>/7</i></span>
-          <h3>Always-On Study Companion</h3>
-          <p>Instant clarity for late-night exam revision without waiting hours for forum or tutor replies.</p>
+          <h3>Always-On Clarity</h3>
+          <p>Instant exam-time guidance with zero waiting for forum answers or personal tutoring sessions.</p>
         </div>
         <div class="card tilt rv" style="--d:90ms">
           <span class="metric-big"><b data-count="4">0</b><i> agents</i></span>
-          <h3>Specialized Collaboration</h3>
-          <p>Dedicated Orchestrator, Video, Summary, and Explanation agents working together on every query.</p>
+          <h3>Parallel Orchestration</h3>
+          <p>Orchestrator, Video, Summary, and Explanation agents working concurrently in milliseconds.</p>
         </div>
         <div class="card tilt rv" style="--d:180ms">
           <span class="metric-big"><b data-count="3">0</b><i>-in-1</i></span>
-          <h3>Unified Learning Package</h3>
-          <p>Curated videos, exam-ready bullets, and adaptive step-by-step explanations from a single prompt.</p>
+          <h3>Unified Output</h3>
+          <p>Curated videos, exam-ready bullet notes, and step-by-step explanations from a single prompt.</p>
         </div>
       </div>
     </section>
 
-    <!-- Closing CTA Banner -->
+    <!-- Closing CTA -->
     <div class="container">
       <div class="closing-card rv">
         <span class="eyebrow mono" style="justify-content:center">Live Production Prototype</span>
-        <h2 class="mk">Ready to test any concept in seconds?</h2>
-        <p>Ask an engineering question, switch explanation depth, and inspect real MongoDB persistence in one unified workflow.</p>
-        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
-          <a class="btn btn--primary mag" href="#studio">Back to Live Studio &uarr;</a>
-          <a class="btn btn--ghost mag" href="/api/health" target="_blank" rel="noopener">Inspect /api/health JSON</a>
+        <h2>Ready to test any concept in seconds?</h2>
+        <p>Launch the full-screen AI Studio to query local MongoDB and watch all four agents collaborate live.</p>
+        <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap">
+          <a class="btn btn--primary mag" href="/studio.html" data-nav>Launch AI Studio &rarr;</a>
+          <a class="btn btn--ghost mag" href="/knowledge.html" data-nav>Explore MongoDB Topics</a>
         </div>
       </div>
     </div>
   </main>
 
-  <footer>
-    <div class="footer__top">
-      <span><strong>NeuraLearn AI</strong> &mdash; Department of Computer Science, GCET, Greater Noida</span>
-      <span class="mono">neuralearn.eldian-network.tech &bull; Local MongoDB + Multi-Agent Express API</span>
-    </div>
-    <div class="footer__tm mono">
-      <span>Developed by <a href="https://t.me/egomaniacme" target="_blank" rel="noopener noreferrer">Sung Jinwoo (t.me/egomaniacme)</a></span>
-      <span class="footer__sep" aria-hidden="true">&bull;</span>
-      <span>Powered by <a href="https://info.eldian-network.tech" target="_blank" rel="noopener noreferrer">Eldian Network&trade; (info.eldian-network.tech)</a></span>
+  <footer class="site-footer">
+    <div class="footer__inner">
+      <div class="footer__top">
+        <span><strong>NeuraLearn AI</strong> &mdash; Dept. of AI &amp; Machine Learning, GCET Greater Noida (Group 22)</span>
+        <nav class="footer__nav" aria-label="Footer">
+          <a href="/" data-nav>Overview</a>
+          <a href="/studio.html" data-nav>AI Studio</a>
+          <a href="/architecture.html" data-nav>Agents</a>
+          <a href="/knowledge.html" data-nav>Knowledge Base</a>
+          <a href="/history.html" data-nav>Query Logs</a>
+        </nav>
+      </div>
+      <div class="footer__tm">
+        <span>Developed by <a href="https://t.me/egomaniacme" target="_blank" rel="noopener noreferrer">Sung Jinwoo</a></span>
+        <span aria-hidden="true">&bull;</span>
+        <span>Powered by <a href="https://info.eldian-network.tech" target="_blank" rel="noopener noreferrer">Eldian Network&trade;</a></span>
+      </div>
     </div>
   </footer>
 
-  <!-- Modal: Add Custom Topic to MongoDB -->
-  <div class="modal-backdrop" id="addModal" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
-      <div class="modal__head">
-        <h3 id="addModalTitle">Add Custom Topic to MongoDB</h3>
-        <button class="icon-btn mono" type="button" id="closeAddModal">ESC</button>
-      </div>
-      <form id="addTopicForm">
-        <div class="field">
-          <label class="mono" for="fTitle">Topic Title *</label>
-          <input id="fTitle" required placeholder="e.g., CAP Theorem in Distributed Systems">
-        </div>
-        <div class="field">
-          <label class="mono" for="fSubject">Subject *</label>
-          <input id="fSubject" required placeholder="e.g., Distributed Systems / DBMS">
-        </div>
-        <div class="field">
-          <label class="mono" for="fKeywords">Keywords (comma-separated)</label>
-          <input id="fKeywords" placeholder="cap theorem, consistency, availability, partition">
-        </div>
-        <div class="field">
-          <label class="mono" for="fBullets">Summary Bullets (one per line) *</label>
-          <textarea id="fBullets" rows="3" required placeholder="A distributed store can guarantee at most two of Consistency, Availability, and Partition Tolerance.&#10;Network partitions are inevitable, so systems choose CP or AP."></textarea>
-        </div>
-        <div class="field">
-          <label class="mono" for="fOverview">Explanation Overview *</label>
-          <textarea id="fOverview" rows="2" required placeholder="CAP theorem frames fundamental trade-offs when nodes lose communication across a network."></textarea>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
-          <button class="btn btn--ghost btn--sm" type="button" id="cancelAddModal">Cancel</button>
-          <button class="btn btn--primary btn--sm" type="submit" id="saveTopicBtn">Save to MongoDB</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Toast -->
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
-
   <script src="assets/app.js" defer></script>
 </body>
 </html>
