@@ -534,7 +534,7 @@
     });
 
     // Load topic suggestions for autocomplete & randomizer
-    fetch(`${API_BASE}/api/topics?limit=60`)
+    fetch(`${API_BASE}/api/topics?limit=300`)
       .then((r) => (r.ok ? r.json() : { topics: [] }))
       .then((d) => {
         state.topics = d.topics || [];
@@ -663,7 +663,7 @@
       try {
         const [session, res] = await Promise.all([
           checkAdminSession(),
-          fetch(`${API_BASE}/api/topics?limit=100`),
+          fetch(`${API_BASE}/api/topics?limit=300`),
         ]);
         isAdmin = Boolean(session.authenticated);
         const d = await res.json();
@@ -912,7 +912,7 @@
       try {
         const [histRes, topRes] = await Promise.all([
           fetch(`${API_BASE}/api/history?limit=150`),
-          fetch(`${API_BASE}/api/topics?limit=150`),
+          fetch(`${API_BASE}/api/topics?limit=300`),
         ]);
         const histData = await histRes.json();
         const topData = await topRes.json();

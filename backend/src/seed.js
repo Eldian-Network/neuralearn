@@ -5,9 +5,9 @@ const Topic = require('./models/Topic');
 const seedTopics = require('./data/seedTopics');
 
 async function seedDatabase({ force = false } = {}) {
-  const existingCount = await Topic.countDocuments();
-  if (existingCount > 0 && !force) {
-    console.log(`[Seed] Database already contains ${existingCount} topics. Skipping auto-seed.`);
+  const existingCount = await Topic.countDocuments({ source: 'seeded' });
+  if (existingCount >= seedTopics.length && !force) {
+    console.log(`[Seed] Database already contains ${existingCount} seeded topics. Skipping auto-seed.`);
     return { inserted: 0, existing: existingCount };
   }
 

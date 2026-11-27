@@ -102,7 +102,7 @@ router.post('/query', handleTopicProcess);
 // GET /api/topics - List topics stored in local MongoDB
 router.get('/topics', async (req, res) => {
   try {
-    const { subject, search, limit = 50 } = req.query;
+    const { subject, search, limit = 300 } = req.query;
     const filter = {};
     if (subject) filter.subject = new RegExp(String(subject), 'i');
     if (search) {
@@ -112,7 +112,7 @@ router.get('/topics', async (req, res) => {
 
     const topics = await Topic.find(filter)
       .sort({ hitCount: -1, createdAt: -1 })
-      .limit(Math.min(100, Number(limit) || 50))
+      .limit(Math.min(500, Number(limit) || 300))
       .select('slug title subject difficulty source hitCount summary.headline createdAt')
       .lean();
 
